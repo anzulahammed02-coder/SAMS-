@@ -1,0 +1,181 @@
+# FILE: utils/translations/crop_recommendation.json
+# Translation file for Crop Recommendation module
+
+{
+  "en": {
+    "page_title": "AI Crop Recommendation",
+    "page_subtitle": "Intelligent crop suggestions based on soil, climate, and season",
+    "logout": "Logout",
+    "back_home": "Back to Home",
+    
+    "tab_recommendations": "Get Recommendations",
+    "tab_database": "Crop Database",
+    "tab_compare": "Compare Crops",
+    "tab_seasonal": "Seasonal Guide",
+    "tab_analytics": "Analytics",
+    
+    "climate_conditions": "Climate Conditions",
+    "soil_properties": "Soil Properties",
+    "temperature": "Average Temperature",
+    "rainfall": "Monthly Rainfall",
+    "humidity": "Humidity",
+    "ph_level": "Soil pH Level",
+    "nitrogen": "Nitrogen Content",
+    "phosphorus": "Phosphorus Content",
+    "potassium": "Potassium Content",
+    
+    "select_season": "Select Growing Season",
+    "all_seasons": "All Seasons",
+    "kharif": "Kharif (Monsoon)",
+    "rabi": "Rabi (Winter)",
+    "zaid": "Zaid (Summer)",
+    
+    "get_recommendations": "Get Crop Recommendations",
+    "recommended_crops": "Recommended Crops for Your Conditions",
+    "top_3_crops": "Top 3 Recommended Crops",
+    
+    "excellent_match": "Excellent Match",
+    "good_match": "Good Match",
+    "moderate_match": "Moderate Match",
+    "low_match": "Low Match",
+    
+    "season": "Season",
+    "growth_period": "Growth Period",
+    "expected_yield": "Expected Yield",
+    "market_value": "Market Value",
+    "water_requirement": "Water Requirement",
+    
+    "detailed_analysis": "Detailed Analysis",
+    "suitability_breakdown": "Suitability Breakdown",
+    "temperature_range": "Temperature Range",
+    "soil_type": "Soil Type",
+    "common_diseases": "Common Diseases",
+    "cultivation_tips": "Cultivation Tips",
+    "npk_requirements": "NPK Requirements",
+    
+    "other_suitable_crops": "Other Suitable Crops",
+    "no_crops_found": "No suitable crops found for the given conditions",
+    
+    "search_crop": "Search Crop",
+    "filter_season": "Filter by Season",
+    "sort_by": "Sort by",
+    "found_crops": "Found {count} crops",
+    
+    "compare_crops": "Compare Multiple Crops",
+    "select_crops": "Choose crops to compare (2-4 crops)",
+    "comparison_table": "Comparison Table",
+    "temp_comparison": "Temperature Requirements Comparison",
+    "rainfall_comparison": "Rainfall Requirements",
+    
+    "seasonal_guide": "Seasonal Crop Cultivation Guide",
+    "duration": "Duration",
+    "temperature_season": "Temperature",
+    "rainfall_season": "Rainfall",
+    "tips": "Cultivation Tips",
+    
+    "analytics_dashboard": "Crop Analytics Dashboard",
+    "total_crops": "Total Crops in Database",
+    "kharif_crops": "Kharif Crops",
+    "rabi_crops": "Rabi Crops",
+    "year_round_crops": "Year-Round Crops",
+    "growth_comparison": "Growth Period Comparison",
+    "temp_matrix": "Temperature Requirements Matrix",
+    "water_analysis": "Water Requirements Analysis"
+  },
+  
+  "hi": {
+    "page_title": "एआई फसल सिफारिश",
+    "page_subtitle": "मिट्टी, जलवायु और मौसम के आधार पर बुद्धिमान फसल सुझाव",
+    "logout": "लॉगआउट",
+    "back_home": "होम पर वापस",
+    
+    "tab_recommendations": "सिफारिशें प्राप्त करें",
+    "tab_database": "फसल डेटाबेस",
+    "tab_compare": "फसलों की तुलना करें",
+    "tab_seasonal": "मौसमी मार्गदर्शिका",
+    "tab_analytics": "विश्लेषण",
+    
+    "climate_conditions": "जलवायु स्थितियां",
+    "soil_properties": "मिट्टी के गुण",
+    "temperature": "औसत तापमान",
+    "rainfall": "मासिक वर्षा",
+    "humidity": "आर्द्रता",
+    "ph_level": "मिट्टी का पीएच स्तर",
+    "nitrogen": "नाइट्रोजन सामग्री",
+    "phosphorus": "फास्फोरस सामग्री",
+    "potassium": "पोटेशियम सामग्री",
+    
+    "select_season": "बढ़ता मौसम चुनें",
+    "all_seasons": "सभी मौसम",
+    "kharif": "खरीफ (मानसून)",
+    "rabi": "रबी (सर्दी)",
+    "zaid": "जायद (गर्मी)",
+    
+    "get_recommendations": "फसल सिफारिशें प्राप्त करें",
+    "recommended_crops": "आपकी स्थितियों के लिए अनुशंसित फसलें",
+    "top_3_crops": "शीर्ष 3 अनुशंसित फसलें",
+    
+    "excellent_match": "उत्कृष्ट मिलान",
+    "good_match": "अच्छा मिलान",
+    "moderate_match": "मध्यम मिलान",
+    "low_match": "कम मिलान",
+    
+    "season": "मौसम",
+    "growth_period": "वृद्धि अवधि",
+    "expected_yield": "अपेक्षित उपज",
+    "market_value": "बाजार मूल्य",
+    "water_requirement": "पानी की आवश्यकता",
+    
+    "detailed_analysis": "विस्तृत विश्लेषण",
+    "suitability_breakdown": "उपयुक्तता विवरण",
+    "temperature_range": "तापमान सीमा",
+    "soil_type": "मिट्टी का प्रकार",
+    "common_diseases": "आम बीमारियां",
+    "cultivation_tips": "खेती के सुझाव",
+    "npk_requirements": "एनपीके आवश्यकताएं"
+  },
+  
+  "ar": {
+    "page_title": "نظام التوصية بالمحاصيل بالذكاء الاصطناعي",
+    "page_subtitle": "اقتراحات ذكية للمحاصيل بناءً على التربة والمناخ والموسم",
+    "logout": "تسجيل الخروج",
+    "back_home": "العودة إلى الصفحة الرئيسية",
+    
+    "tab_recommendations": "احصل على التوصيات",
+    "tab_database": "قاعدة بيانات المحاصيل",
+    "tab_compare": "مقارنة المحاصيل",
+    "tab_seasonal": "دليل الموسمي",
+    "tab_analytics": "التحليلات",
+    
+    "climate_conditions": "الظروف المناخية",
+    "soil_properties": "خصائص التربة",
+    "temperature": "متوسط درجة الحرارة",
+    "rainfall": "هطول الأمطار الشهري",
+    "humidity": "الرطوبة",
+    "ph_level": "مستوى الحموضة في التربة",
+    "nitrogen": "محتوى النيتروجين",
+    "phosphorus": "محتوى الفوسفور",
+    "potassium": "محتوى البوتاسيوم",
+    
+    "select_season": "اختر موسم الزراعة",
+    "all_seasons": "جميع المواسم",
+    "kharif": "خريف (موسم الرياح الموسمية)",
+    "rabi": "ربيع (الشتاء)",
+    "zaid": "زايد (الصيف)",
+    
+    "get_recommendations": "احصل على توصيات المحاصيل",
+    "recommended_crops": "المحاصيل الموصى بها لظروفك",
+    "top_3_crops": "أفضل 3 محاصيل موصى بها",
+    
+    "excellent_match": "تطابق ممتاز",
+    "good_match": "تطابق جيد",
+    "moderate_match": "تطابق معتدل",
+    "low_match": "تطابق منخفض",
+    
+    "season": "الموسم",
+    "growth_period": "فترة النمو",
+    "expected_yield": "الإنتاج المتوقع",
+    "market_value": "القيمة السوقية",
+    "water_requirement": "احتياجات المياه"
+  }
+}
