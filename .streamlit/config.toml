@@ -1,0 +1,15 @@
+# Streamlit settings for SAMS (safe to commit: contains no secrets).
+# The theme matches the dark green palette already used by the pages (see colors.py).
+
+[theme]
+base = "dark"
+primaryColor = "#22c55e"
+backgroundColor = "#0f172a"
+secondaryBackgroundColor = "#1e293b"
+textColor = "#f0fdf4"
+
+[client]
+toolbarMode = "minimal"      # hides the "Deploy" button and developer menu items
+
+[browser]
+gatherUsageStats = false
