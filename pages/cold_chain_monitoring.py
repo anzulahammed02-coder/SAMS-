@@ -2,6 +2,7 @@
 # Cold Chain Monitoring System - COMPLETE WITH TRANSLATIONS
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -32,10 +33,10 @@ def require_login():
         try:
             from utils.i18n import t
             st.error(f"❌ {t('please_login')}")
-        except:
+        except Exception:
             st.error("❌ Please login first")
         
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -49,7 +50,7 @@ try:
     
     def t(key):
         return translator.t(key)
-except:
+except Exception:
     def t(key):
         fallback = {
             'page_title': 'Cold Chain Monitoring',
@@ -321,15 +322,15 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #22c55e; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {user_email}</div>
+                <div style="font-weight: 700; color: #22c55e; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
 with col2:
-    if st.button(f"🚪 {t('logout')}", use_container_width=True):
+    if st.button(f"🚪 {t('logout')}", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -524,7 +525,7 @@ with tab2:
         hovermode='x unified'
     )
     
-    st.plotly_chart(fig_temp, use_container_width=True)
+    st.plotly_chart(fig_temp, width="stretch")
     
     # Humidity trend chart
     st.markdown(f"### {t('humidity_trend')}")
@@ -557,7 +558,7 @@ with tab2:
         hovermode='x unified'
     )
     
-    st.plotly_chart(fig_humidity, use_container_width=True)
+    st.plotly_chart(fig_humidity, width="stretch")
 
 # ========== TAB 3: SHIPMENT TRACKING ==========
 with tab3:
@@ -712,12 +713,12 @@ with st.sidebar:
     st.markdown("---")
     
     # Refresh button
-    if st.button(f"🔄 {t('refresh')}", use_container_width=True):
+    if st.button(f"🔄 {t('refresh')}", width="stretch"):
         st.session_state.assets_data = generate_cold_chain_assets()
         st.session_state.shipments_data = generate_shipment_data()
         st.session_state.alerts_data = generate_alert_data()
         st.rerun()
     
     # Back to home
-    if st.button(f"🏠 {t('back_home')}", use_container_width=True):
+    if st.button(f"🏠 {t('back_home')}", width="stretch"):
         st.switch_page("Home.py")

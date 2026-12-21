@@ -35,7 +35,7 @@ st.set_page_config(
 
 if not st.session_state.get('authenticated', False):
     st.error("❌ Please login first")
-    if st.button("🔓 Login", use_container_width=True):
+    if st.button("🔓 Login", width="stretch"):
         st.switch_page("pages/0_Authentication.py")
     st.stop()
 
@@ -422,25 +422,25 @@ with tab1:
     with col2:
         st.markdown("#### 💡 Quick Presets")
         
-        if st.button("🚜 Equipment Loan", use_container_width=True):
+        if st.button("🚜 Equipment Loan", width="stretch"):
             st.session_state.preset_amount = 150000
             st.session_state.preset_rate = 5.5
             st.session_state.preset_term = 7
             st.rerun()
         
-        if st.button("🏠 Land Purchase", use_container_width=True):
+        if st.button("🏠 Land Purchase", width="stretch"):
             st.session_state.preset_amount = 500000
             st.session_state.preset_rate = 4.8
             st.session_state.preset_term = 20
             st.rerun()
         
-        if st.button("🌾 Operating Loan", use_container_width=True):
+        if st.button("🌾 Operating Loan", width="stretch"):
             st.session_state.preset_amount = 75000
             st.session_state.preset_rate = 6.2
             st.session_state.preset_term = 3
             st.rerun()
         
-        if st.button("🐄 Livestock", use_container_width=True):
+        if st.button("🐄 Livestock", width="stretch"):
             st.session_state.preset_amount = 100000
             st.session_state.preset_rate = 5.8
             st.session_state.preset_term = 5
@@ -526,7 +526,7 @@ with tab1:
             plot_bgcolor='rgba(15, 23, 42, 0.5)',
             font=dict(color='#f0fdf4')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("#### 📋 Loan Summary")
@@ -604,7 +604,7 @@ with tab2:
                 font=dict(color='#f0fdf4')
             )
             
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
             
             # Balance reduction chart
             st.markdown("---")
@@ -632,7 +632,7 @@ with tab2:
                 font=dict(color='#f0fdf4')
             )
             
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
             
             # Amortization table
             st.markdown("---")
@@ -653,10 +653,10 @@ with tab2:
             display_df['interest'] = display_df['interest'].apply(lambda x: f"${x:,.2f}")
             display_df['balance'] = display_df['balance'].apply(lambda x: f"${x:,.2f}")
             
-            st.dataframe(display_df, use_container_width=True, height=400)
+            st.dataframe(display_df, width="stretch", height=400)
             
             # Download button
-            if st.button("📥 Download Full Schedule (CSV)", use_container_width=True):
+            if st.button("📥 Download Full Schedule (CSV)", width="stretch"):
                 csv = amortization_df.to_csv(index=False)
                 st.download_button(
                     label="Download CSV",
@@ -752,7 +752,7 @@ with tab3:
             font=dict(color='#f0fdf4'),
             height=400
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         fig = px.bar(
@@ -772,7 +772,7 @@ with tab3:
             font=dict(color='#f0fdf4'),
             height=400
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     # Recommendation
     best_loan = comparison_df.loc[comparison_df['Total'].idxmin()]
@@ -983,7 +983,7 @@ except ImportError:
 # ============================================================================
 
 st.divider()
-if st.button("🚪 Logout", use_container_width=True):
+if st.button("🚪 Logout", width="stretch"):
     st.session_state.authenticated = False
     st.session_state.user_id = None
     st.session_state.user_name = None

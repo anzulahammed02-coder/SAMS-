@@ -2,6 +2,7 @@
 # COMPLETE RESEARCH DASHBOARD WITH AUTHENTICATION & TRANSLATION
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
@@ -30,7 +31,7 @@ def require_login():
     """Redirect if not authenticated"""
     if not st.session_state.get('authenticated', False):
         st.error("❌ Please login to access this page")
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -45,9 +46,9 @@ try:
     translator = get_translator()
     try:
         translator.load_page_translations('research_dashboard')
-    except:
+    except Exception:
         pass
-except:
+except Exception:
     def t(key):
         return key
 
@@ -170,22 +171,22 @@ with st.sidebar:
          margin-bottom: 20px; border: 1px solid rgba(99, 102, 241, 0.3);">
         <div style="font-size: 2rem; text-align: center; margin-bottom: 10px;">👤</div>
         <div style="text-align: center;">
-            <div style="font-weight: 700; color: #a5b4fc; font-size: 1.1rem;">{user_name}</div>
-            <div style="color: #cbd5e1; font-size: 0.85rem;">📧 {user_email}</div>
+            <div style="font-weight: 700; color: #a5b4fc; font-size: 1.1rem;">{_esc(user_name)}</div>
+            <div style="color: #cbd5e1; font-size: 0.85rem;">📧 {_esc(user_email)}</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
     
     st.markdown("### 🧭 " + t('navigation'))
     
-    if st.button("🏠 " + t('home'), use_container_width=True):
+    if st.button("🏠 " + t('home'), width="stretch"):
         st.switch_page("Home.py")
     
-    if st.button("🚁 Drone Footage", use_container_width=True):
+    if st.button("🚁 Drone Footage", width="stretch"):
         st.switch_page("pages/drone_footage_display.py")
     
-    if st.button("🐛 Pest & Disease", use_container_width=True):
-        st.switch_page("pages/Pest_Disease_Predictor.py")
+    if st.button("🐛 Pest & Disease", width="stretch"):
+        st.switch_page("pages/Pest & Disease Predictor.py")
     
     st.divider()
     
@@ -217,7 +218,7 @@ with st.sidebar:
     
     st.divider()
     
-    if st.button("🚪 " + t('logout'), use_container_width=True, type="primary"):
+    if st.button("🚪 " + t('logout'), width="stretch", type="primary"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -312,7 +313,7 @@ with tab1:
     df_models = pd.DataFrame(models_data)
     
     # Display table
-    st.dataframe(df_models, use_container_width=True, hide_index=True)
+    st.dataframe(df_models, width="stretch", hide_index=True)
     
     # Comparison chart
     col1, col2 = st.columns(2)
@@ -339,7 +340,7 @@ with tab1:
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         # Training time vs accuracy
@@ -361,7 +362,7 @@ with tab1:
             height=400
         )
         
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
     
     # Winner analysis
     st.success("✅ **Selected Model:** Random Forest (Best overall performance)")
@@ -423,7 +424,7 @@ with tab1:
         height=400
     )
     
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width="stretch")
 
 # ============================================================================
 # TAB 2: DEEP LEARNING
@@ -442,7 +443,7 @@ with tab2:
     
     df_cnn = pd.DataFrame(cnn_data)
     
-    st.dataframe(df_cnn, use_container_width=True, hide_index=True)
+    st.dataframe(df_cnn, width="stretch", hide_index=True)
     
     col1, col2 = st.columns(2)
     
@@ -457,7 +458,7 @@ with tab2:
             color_continuous_scale='Viridis',
             height=400
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         # Speed vs Size
@@ -485,7 +486,7 @@ with tab2:
             height=400
         )
         
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
     
     st.success("✅ **Selected Model:** Custom CNN (Best speed/accuracy trade-off)")
     
@@ -548,7 +549,7 @@ with tab2:
         height=400
     )
     
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width="stretch")
 
 # ============================================================================
 # TAB 3: SENSOR ANALYSIS
@@ -568,7 +569,7 @@ with tab3:
     
     df_sensors = pd.DataFrame(sensor_metrics)
     
-    st.dataframe(df_sensors, use_container_width=True, hide_index=True)
+    st.dataframe(df_sensors, width="stretch", hide_index=True)
     
     col1, col2 = st.columns(2)
     
@@ -590,7 +591,7 @@ with tab3:
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         # Data Loss comparison
@@ -603,7 +604,7 @@ with tab3:
             color_continuous_scale='Reds',
             height=400
         )
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
     
     st.info("""
     **Findings:**
@@ -637,7 +638,7 @@ with tab3:
         height=400
     )
     
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width="stretch")
 
 # ============================================================================
 # TAB 4: WEATHER ACCURACY
@@ -666,7 +667,7 @@ with tab4:
         height=500
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     st.success("✅ **Final Accuracy:** 92.7% (Week 12)")
     
@@ -711,7 +712,7 @@ with tab4:
         height=400
     )
     
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width="stretch")
 
 # ============================================================================
 # TAB 5: SYSTEM BENCHMARK
@@ -780,7 +781,7 @@ with tab5:
     
     df_comparison = pd.DataFrame(comparison_data)
     
-    st.dataframe(df_comparison, use_container_width=True, hide_index=True)
+    st.dataframe(df_comparison, width="stretch", hide_index=True)
     
     st.success("""
     **Competitive Advantage:**
@@ -883,7 +884,7 @@ with tab6:
         'Status': ['✅ Published', '✅ Published', '✅ Accepted', '⏳ Under Review']
     })
     
-    st.dataframe(publications, use_container_width=True, hide_index=True)
+    st.dataframe(publications, width="stretch", hide_index=True)
     
     # Citation Metrics
     st.markdown("---")
@@ -907,7 +908,7 @@ with tab6:
     st.markdown("---")
     st.markdown("#### 📊 Research Impact Over Time")
     
-    months = pd.date_range(start='2024-01', periods=12, freq='M')
+    months = pd.date_range(start='2024-01', periods=12, freq='ME')
     citations = [2, 5, 8, 12, 18, 23, 28, 34, 39, 42, 45, 47]
     downloads = [45, 89, 134, 203, 287, 356, 445, 523, 612, 724, 798, 892]
     
@@ -939,7 +940,7 @@ with tab6:
         height=400
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     # Collaboration Network
     st.markdown("---")
@@ -984,7 +985,7 @@ st.markdown("### 📥 Export Research Data")
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    if st.button("📊 Generate PDF Report", use_container_width=True, type="primary"):
+    if st.button("📊 Generate PDF Report", width="stretch", type="primary"):
         st.success("✅ Report generation initiated!")
         st.info("Report includes: Methodology, Results, Graphs, Confusion Matrices")
 
@@ -996,7 +997,7 @@ with col2:
         csv,
         "research_metrics.csv",
         "text/csv",
-        use_container_width=True
+        width="stretch"
     )
 
 with col3:
@@ -1007,7 +1008,7 @@ with col3:
         json_data,
         "research_data.json",
         "application/json",
-        use_container_width=True
+        width="stretch"
     )
 
 # ============================================================================

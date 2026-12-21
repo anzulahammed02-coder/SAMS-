@@ -1,4 +1,5 @@
 import streamlit as st
+from utils.auth_guard import require_login
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -6,14 +7,7 @@ from datetime import datetime, timedelta
 import random
 import numpy as np
 
-# Mock authentication decorator
-def require_auth(func):
-    def wrapper(*args, **kwargs):
-        if 'authenticated' not in st.session_state:
-            st.session_state.authenticated = True
-        return func(*args, **kwargs)
-    return wrapper
-
+@st.cache_data(ttl=3600, show_spinner=False)  # audit L2: sample data no longer regenerates on every click
 def generate_heatmap_data():
     """Generate various heatmap datasets"""
     # Field grid data
@@ -42,6 +36,7 @@ def generate_heatmap_data():
         'yield': yield_data
     }
 
+@st.cache_data(ttl=3600, show_spinner=False)  # audit L2: sample data no longer regenerates on every click
 def generate_temporal_heatmap():
     """Generate time-series heatmap data"""
     dates = pd.date_range(start=datetime.now() - timedelta(days=30), end=datetime.now(), freq='D')
@@ -56,6 +51,7 @@ def generate_temporal_heatmap():
         columns=[f'{h:02d}:00' for h in hours]
     )
 
+@st.cache_data(ttl=3600, show_spinner=False)  # audit L2: sample data no longer regenerates on every click
 def generate_correlation_heatmap():
     """Generate correlation matrix for farm metrics"""
     metrics = ['Temperature', 'Moisture', 'NDVI', 'pH', 'Nutrients', 'Yield', 'Pest Activity']
@@ -72,9 +68,9 @@ def generate_correlation_heatmap():
     
     return pd.DataFrame(corr_matrix, index=metrics, columns=metrics)
 
-@require_auth
 def main():
     st.set_page_config(page_title="Heat Maps", page_icon="🔥", layout="wide")
+    require_login()  # audit C3/C5: real authentication guard
     
     # Custom CSS
     st.markdown("""
@@ -198,7 +194,7 @@ def main():
             height=500
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         # Temperature statistics
         col1, col2, col3 = st.columns(3)
@@ -230,7 +226,7 @@ def main():
             color_discrete_sequence=['#ef4444']
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with tab2:
         st.markdown("### 💧 Soil Moisture Heat Map")
@@ -250,7 +246,7 @@ def main():
             height=500
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         # Moisture zones analysis
         st.markdown("---")
@@ -296,7 +292,7 @@ def main():
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with tab3:
         st.markdown("### 🌱 Vegetation Health (NDVI) Heat Map")
@@ -316,7 +312,7 @@ def main():
             height=500
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         # Health zones
         st.markdown("---")
@@ -360,7 +356,7 @@ def main():
                 height=400
             )
             
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         
         with col2:
             # Pest activity heatmap
@@ -376,7 +372,7 @@ def main():
                 height=400
             )
             
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
     
     with tab4:
         st.markdown("### 📈 Temporal Heat Maps")
@@ -400,7 +396,7 @@ def main():
             height=600
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         # Weekly patterns
         st.markdown("---")
@@ -427,7 +423,7 @@ def main():
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         # Monthly comparison
         st.markdown("---")
@@ -453,7 +449,7 @@ def main():
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with tab5:
         st.markdown("### 🔗 Correlation Heat Maps")
@@ -479,7 +475,7 @@ def main():
             height=600
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         # Key insights
         st.markdown("---")
@@ -571,22 +567,22 @@ def main():
             height=500
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         # Export options
         st.markdown("---")
         col1, col2, col3 = st.columns(3)
         
         with col1:
-            if st.button("📥 Export PNG", use_container_width=True):
+            if st.button("📥 Export PNG", width="stretch"):
                 st.success("Heat map exported as PNG!")
         
         with col2:
-            if st.button("📊 Export Data", use_container_width=True):
+            if st.button("📊 Export Data", width="stretch"):
                 st.success("Data exported as CSV!")
         
         with col3:
-            if st.button("🔄 Reset Settings", use_container_width=True):
+            if st.button("🔄 Reset Settings", width="stretch"):
                 st.info("Settings reset to default")
 
 if __name__ == "__main__":

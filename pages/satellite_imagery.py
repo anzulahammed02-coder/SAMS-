@@ -2,6 +2,7 @@
 # Satellite Imagery Integration - COMPLETE WITH TRANSLATIONS
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -33,10 +34,10 @@ def require_login():
         try:
             from utils.i18n import t
             st.error(f"❌ {t('please_login')}")
-        except:
+        except Exception:
             st.error("❌ Please login first")
         
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -50,7 +51,7 @@ try:
     
     def t(key):
         return translator.t(key)
-except:
+except Exception:
     def t(key):
         fallback = {
             'page_title': 'Satellite Imagery Integration',
@@ -218,15 +219,15 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #0ea5e9; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {user_email}</div>
+                <div style="font-weight: 700; color: #0ea5e9; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
 with col2:
-    if st.button(f"🚪 {t('logout')}", use_container_width=True):
+    if st.button(f"🚪 {t('logout')}", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -390,7 +391,7 @@ with tab2:
         font=dict(color='#f0fdf4')
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     # NDVI Map
     st.markdown("---")
@@ -410,7 +411,7 @@ with tab2:
         paper_bgcolor='rgba(0,0,0,0)',
         font=dict(color='#f0fdf4')
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     # NDVI Statistics
     col1, col2, col3, col4 = st.columns(4)
@@ -441,7 +442,7 @@ with tab3:
             paper_bgcolor='rgba(0,0,0,0)',
             font=dict(color='#f0fdf4')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("##### ☁️ Cloud Cover Distribution")
@@ -456,7 +457,7 @@ with tab3:
             plot_bgcolor='rgba(3,105,161,0.5)',
             font=dict(color='#f0fdf4')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     # Temporal analysis
     st.markdown("##### 📅 Image Acquisition Timeline")
@@ -475,7 +476,7 @@ with tab3:
         plot_bgcolor='rgba(3,105,161,0.5)',
         font=dict(color='#f0fdf4')
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     # Quality vs Cloud Cover
     st.markdown("##### ⭐ Quality Score vs Cloud Cover")
@@ -492,7 +493,7 @@ with tab3:
         plot_bgcolor='rgba(3,105,161,0.5)',
         font=dict(color='#f0fdf4')
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 # ========== TAB 4: SETTINGS ==========
 with tab4:
@@ -538,10 +539,10 @@ with tab4:
     
     col1, col2 = st.columns(2)
     with col1:
-        if st.button("💾 Save Settings", use_container_width=True, type="primary"):
+        if st.button("💾 Save Settings", width="stretch", type="primary"):
             st.success("✅ Settings saved successfully!")
     with col2:
-        if st.button("🔄 Reset to Defaults", use_container_width=True):
+        if st.button("🔄 Reset to Defaults", width="stretch"):
             st.info("Settings reset to defaults")
 
 # ============================================================================
@@ -569,5 +570,5 @@ with st.sidebar:
         st.markdown("---")
     
     # Back to home
-    if st.button(f"🏠 {t('Back Home')}", use_container_width=True):
+    if st.button(f"🏠 {t('Back Home')}", width="stretch"):
         st.switch_page("Home.py")

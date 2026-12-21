@@ -35,7 +35,7 @@ st.set_page_config(
 
 if not st.session_state.get('authenticated', False):
     st.error("❌ Please login first")
-    if st.button("🔓 Login", use_container_width=True):
+    if st.button("🔓 Login", width="stretch"):
         st.switch_page("pages/0_Authentication.py")
     st.stop()
 
@@ -194,17 +194,17 @@ with tab1:
     # Quick actions
     col1, col2, col3, col4 = st.columns(4)
     with col1:
-        if st.button("➕ New Listing", type="primary", use_container_width=True):
+        if st.button("➕ New Listing", type="primary", width="stretch"):
             st.session_state.show_new_listing = True
             st.rerun()
     with col2:
-        if st.button("📸 Bulk Upload", use_container_width=True):
+        if st.button("📸 Bulk Upload", width="stretch"):
             st.info("Bulk upload interface")
     with col3:
-        if st.button("🏷️ Manage Prices", use_container_width=True):
+        if st.button("🏷️ Manage Prices", width="stretch"):
             st.info("Price management")
     with col4:
-        if st.button("📊 Performance", use_container_width=True):
+        if st.button("📊 Performance", width="stretch"):
             st.info("Listing analytics")
     
     # New listing form
@@ -287,9 +287,9 @@ with tab1:
                 
                 col1, col2 = st.columns(2)
                 with col1:
-                    submitted = st.form_submit_button("💾 Publish Listing", type="primary", use_container_width=True)
+                    submitted = st.form_submit_button("💾 Publish Listing", type="primary", width="stretch")
                 with col2:
-                    if st.form_submit_button("❌ Cancel", use_container_width=True):
+                    if st.form_submit_button("❌ Cancel", width="stretch"):
                         st.session_state.show_new_listing = False
                         st.rerun()
                 
@@ -387,11 +387,11 @@ with tab1:
                 st.markdown(f"**Rating:** {listing['rating']}")
             
             with col3:
-                if st.button(f"✏️ Edit", key=f"edit_{listing['id']}", use_container_width=True):
+                if st.button(f"✏️ Edit", key=f"edit_{listing['id']}", width="stretch"):
                     st.info("Edit interface")
-                if st.button(f"📊 Analytics", key=f"analytics_{listing['id']}", use_container_width=True):
+                if st.button(f"📊 Analytics", key=f"analytics_{listing['id']}", width="stretch"):
                     st.info("Product analytics")
-                if st.button(f"🗑️ Delete", key=f"delete_{listing['id']}", use_container_width=True):
+                if st.button(f"🗑️ Delete", key=f"delete_{listing['id']}", width="stretch"):
                     st.warning("Listing deleted")
 
 # ============================================================================
@@ -520,10 +520,10 @@ with tab2:
                 
                 col1, col2 = st.columns(2)
                 with col1:
-                    if st.button("🛒 Buy", key=f"buy_{product['name']}_{i}_{j}", use_container_width=True):
+                    if st.button("🛒 Buy", key=f"buy_{product['name']}_{i}_{j}", width="stretch"):
                         st.success("Added to cart!")
                 with col2:
-                    if st.button("👁️ View", key=f"view_{product['name']}_{i}_{j}", use_container_width=True):
+                    if st.button("👁️ View", key=f"view_{product['name']}_{i}_{j}", width="stretch"):
                         st.info("Product details")
                 
                 st.divider()
@@ -631,10 +631,10 @@ with tab3:
                 st.markdown(f"**Shipping:** {order['shipping']}")
                 
                 if order['status'] == "⏰ Pending":
-                    if st.button(f"✅ Accept", key=f"accept_{order['order_id']}", use_container_width=True):
+                    if st.button(f"✅ Accept", key=f"accept_{order['order_id']}", width="stretch"):
                         st.success("Order accepted")
                 elif order['status'] == "🟡 Processing":
-                    if st.button(f"📦 Mark Shipped", key=f"ship_{order['order_id']}", use_container_width=True):
+                    if st.button(f"📦 Mark Shipped", key=f"ship_{order['order_id']}", width="stretch"):
                         st.success("Marked as shipped")
 
 # ============================================================================
@@ -687,7 +687,7 @@ with tab4:
             font=dict(color='#f0fdf4')
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("##### 🏆 Top Selling Products")
@@ -711,7 +711,7 @@ with tab4:
             font=dict(color='#f0fdf4')
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     # Customer insights
     st.markdown("---")
@@ -726,7 +726,7 @@ with tab4:
         'Rating Given': ['5.0 ⭐', '4.8 ⭐', '4.9 ⭐', '5.0 ⭐', '4.7 ⭐']
     })
     
-    st.dataframe(customer_data, use_container_width=True, hide_index=True)
+    st.dataframe(customer_data, width="stretch", hide_index=True)
 
 # ============================================================================
 # TAB 5: ANALYTICS
@@ -772,7 +772,7 @@ with tab5:
             plot_bgcolor='rgba(15, 23, 42, 0.5)',
             font=dict(color='#f0fdf4')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("##### 🎯 Customer Demographics")
@@ -797,7 +797,7 @@ with tab5:
             font=dict(color='#f0fdf4')
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 # ============================================================================
 # TAB 6: SETTINGS
@@ -866,7 +866,7 @@ with tab6:
             processing_time = st.number_input("Order Processing Time (hours)", 1, 72, 24, step=1)
             packaging_charges = st.number_input("Packaging Charges (₹)", 0.0, 100.0, 10.0, step=5.0)
         
-        submitted = st.form_submit_button("💾 Save Settings", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("💾 Save Settings", type="primary", width="stretch")
         
         if submitted:
             st.success("✅ Settings saved successfully!")
@@ -901,7 +901,7 @@ except ImportError:
 # ============================================================================
 
 st.divider()
-if st.button("🚪 Logout", use_container_width=True):
+if st.button("🚪 Logout", width="stretch"):
     st.session_state.authenticated = False
     st.session_state.user_id = None
     st.session_state.user_name = None

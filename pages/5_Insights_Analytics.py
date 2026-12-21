@@ -1,5 +1,7 @@
 import numpy as np
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
+from utils.config import db_path as _cfg_db_path  # audit M5: project-anchored DB path
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
@@ -34,10 +36,10 @@ def require_login():
         try:
             from utils.i18n import t
             st.error(f"❌ {t('please_login')}")
-        except:
+        except Exception:
             st.error("❌ Please login first")
         
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -51,7 +53,7 @@ try:
     
     def t(key):
         return translator.t(key)
-except:
+except Exception:
     # Fallback if translation fails
     def t(key):
         fallback_translations = {
@@ -70,7 +72,7 @@ except:
 
 # Initialize
 if 'db' not in st.session_state:
-    st.session_state.db = AgricultureDatabase(db_path="database/agriculture.db")
+    st.session_state.db = AgricultureDatabase(db_path=_cfg_db_path("sensor"))
 
     
 
@@ -92,7 +94,7 @@ with st.sidebar:
     st.markdown("---")
     
     # Generate sample data option
-    if st.button("📊 Generate Sample Data", use_container_width=True):
+    if st.button("📊 Generate Sample Data", width="stretch"):
         with st.spinner("Generating analytics data..."):
             sample_data = generate_dataset(days=30, readings_per_day=24)
             st.session_state.analytics_data = sample_data
@@ -109,7 +111,7 @@ with st.sidebar:
         ["Daily Summary", "Weekly Report", "Monthly Analysis", "Custom Period"]
     )
     
-    if st.button("📥 Generate Report", use_container_width=True):
+    if st.button("📥 Generate Report", width="stretch"):
         st.info("Report generation coming soon!")
 
 
@@ -224,7 +226,7 @@ with tab1:
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     # Distribution analysis
     st.subheader("📊 Data Distribution")
@@ -242,7 +244,7 @@ with tab1:
         )
         fig.add_vline(x=data['temperature'].mean(), line_dash="dash", 
                      annotation_text=f"Mean: {data['temperature'].mean():.1f}°C")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         fig = px.histogram(
@@ -255,7 +257,7 @@ with tab1:
         )
         fig.add_vline(x=data['soil_moisture'].mean(), line_dash="dash",
                      annotation_text=f"Mean: {data['soil_moisture'].mean():.1f}%")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 with tab2:
     st.header("🌡️ Environmental Trends")
@@ -280,7 +282,7 @@ with tab2:
             labels={'value': 'Value', 'hour': 'Hour of Day', 'variable': 'Sensor'}
         )
         fig.update_layout(height=350)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         fig = px.area(
@@ -292,7 +294,7 @@ with tab2:
         )
         fig.update_traces(line_color='#FFA502')
         fig.update_layout(height=350)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     # Correlation analysis
     st.subheader("🔗 Correlation Analysis")
@@ -307,7 +309,7 @@ with tab2:
         labels=dict(color="Correlation")
     )
     fig.update_layout(height=500)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     st.info("""
     **💡 Understanding Correlations:**
@@ -334,7 +336,7 @@ with tab3:
             color='irrigation_needed',
             color_continuous_scale='Blues'
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         # Water efficiency metrics
         col1, col2, col3 = st.columns(3)
@@ -364,7 +366,7 @@ with tab3:
             color='irrigation_status',
             color_discrete_map={'No Irrigation': '#95E1D3', 'Irrigation': '#38ef7d'}
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         # Optimal irrigation times
         st.subheader("⏰ Best Irrigation Times")
@@ -381,7 +383,7 @@ with tab3:
             color_continuous_scale='Teal'
         )
         fig.update_layout(height=350)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         st.success("💡 **Tip:** Schedule irrigations during early morning (5-7 AM) or evening (5-7 PM) for minimal evaporation")
     
@@ -597,7 +599,7 @@ with tab4:
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     st.caption("⚠️ Forecast based on linear trend analysis. Actual conditions may vary due to weather changes.")
 
@@ -608,7 +610,7 @@ st.subheader("📥 Export Data")
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    if st.button("📊 Download CSV", use_container_width=True):
+    if st.button("📊 Download CSV", width="stretch"):
         csv = data.to_csv(index=False)
         st.download_button(
             label="💾 Save CSV File",
@@ -618,11 +620,11 @@ with col1:
         )
 
 with col2:
-    if st.button("📈 Generate PDF Report", use_container_width=True):
+    if st.button("📈 Generate PDF Report", width="stretch"):
         st.info("PDF report generation coming soon!")
 
 with col3:
-    if st.button("📧 Email Report", use_container_width=True):
+    if st.button("📧 Email Report", width="stretch"):
         st.info("Email integration coming soon!")
 
 st.markdown("---")
@@ -640,8 +642,8 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #1B5E20; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #666; font-size: 0.9rem;">📧 {user_email}</div>
+                <div style="font-weight: 700; color: #86efac; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
@@ -649,7 +651,7 @@ with col1:
     st.markdown(user_info_html, unsafe_allow_html=True)
 
 with col2:
-    if st.button(f"🚪 {t('logout')}", use_container_width=True):
+    if st.button(f"🚪 {t('logout')}", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None

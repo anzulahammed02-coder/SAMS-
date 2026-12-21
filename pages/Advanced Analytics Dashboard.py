@@ -1,4 +1,5 @@
 import streamlit as st
+from utils.auth_guard import require_auth  # audit C3: real guard (was a no-op)
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
@@ -10,12 +11,6 @@ st.set_page_config(
     page_icon="📊",
     layout="wide"
 )
-
-def require_auth(func):
-    """Decorator for authentication"""
-    def wrapper(*args, **kwargs):
-        return func(*args, **kwargs)
-    return wrapper
 
 @require_auth
 def show():
@@ -124,7 +119,7 @@ def show_performance_analytics():
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         # Resource utilization breakdown
@@ -157,7 +152,7 @@ def show_performance_analytics():
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     # Detailed metrics table
     st.markdown("#### 📋 Detailed Performance Metrics")
@@ -171,7 +166,7 @@ def show_performance_analytics():
         'Trend': ['↑ +3.4%', '↑ +2.3%', '↑ +3.7%', '↑ +2.2%', '↑ +3.6%', '↑ +3.4%']
     })
     
-    st.dataframe(metrics_df, use_container_width=True, hide_index=True)
+    st.dataframe(metrics_df, width="stretch", hide_index=True)
 
 def show_crop_analytics():
     st.markdown("#### 🌱 Crop Performance Analysis")
@@ -205,7 +200,7 @@ def show_crop_analytics():
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         # Crop health heatmap
@@ -227,7 +222,7 @@ def show_crop_analytics():
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     # Growth stage analysis
     st.markdown("#### 📈 Growth Stage Analysis")
@@ -248,7 +243,7 @@ def show_financial_analytics():
     
     with col1:
         # Revenue vs Expenses trend
-        months = pd.date_range(end=datetime.now(), periods=12, freq='M')
+        months = pd.date_range(end=datetime.now(), periods=12, freq='ME')
         revenue = np.random.randint(80000, 150000, 12)
         expenses = np.random.randint(50000, 100000, 12)
         profit = revenue - expenses
@@ -275,7 +270,7 @@ def show_financial_analytics():
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         # Cost breakdown pie chart
@@ -294,7 +289,7 @@ def show_financial_analytics():
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     # ROI Analysis
     st.markdown("#### 📊 Return on Investment Analysis")
@@ -307,7 +302,7 @@ def show_financial_analytics():
         'Break-even Days': [85, 92, 78, 88, 86]
     })
     
-    st.dataframe(roi_data, use_container_width=True, hide_index=True)
+    st.dataframe(roi_data, width="stretch", hide_index=True)
 
 def show_predictive_analytics():
     st.markdown("#### 🔮 Predictive Analytics & Forecasts")
@@ -318,7 +313,7 @@ def show_predictive_analytics():
         # Yield prediction
         st.markdown("##### 📈 Yield Forecast (Next 6 Months)")
         
-        months = pd.date_range(start=datetime.now(), periods=6, freq='M')
+        months = pd.date_range(start=datetime.now(), periods=6, freq='ME')
         predicted = np.random.randint(4000, 5500, 6)
         confidence_upper = predicted + np.random.randint(200, 500, 6)
         confidence_lower = predicted - np.random.randint(200, 500, 6)
@@ -354,7 +349,7 @@ def show_predictive_analytics():
             height=350
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         # Risk assessment
@@ -367,7 +362,7 @@ def show_predictive_analytics():
             'Status': ['🟡 Monitor', '🟢 Low', '🔴 Alert', '🟡 Monitor', '🟡 Monitor']
         })
         
-        st.dataframe(risks, use_container_width=True, hide_index=True)
+        st.dataframe(risks, width="stretch", hide_index=True)
         
         st.info("**AI Recommendation:** Increase irrigation frequency by 15% in the next 2 weeks to mitigate water shortage risk.")
     
@@ -419,7 +414,7 @@ def show_reports_section():
         'Status': ['✅ Active', '✅ Active', '✅ Active']
     })
     
-    st.dataframe(scheduled, use_container_width=True, hide_index=True)
+    st.dataframe(scheduled, width="stretch", hide_index=True)
     
     if st.button("➕ Add New Scheduled Report"):
         st.info("New scheduled report configuration would open here")

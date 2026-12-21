@@ -11,6 +11,10 @@ st.set_page_config(
     layout="wide"
 )
 
+# --- audit C5: authentication required for this page ---
+from utils.auth_guard import require_login
+require_login()
+
 # Premium CSS
 st.markdown("""
     <style>
@@ -104,7 +108,7 @@ with col3:
     confidence_min = st.slider("Min Confidence", 0, 100, 75)
 
 with col4:
-    if st.button("Refresh AI", use_container_width=True):
+    if st.button("Refresh AI", width="stretch"):
         st.rerun()
 
 st.markdown("---")
@@ -244,16 +248,16 @@ with tab1:
             
             col1, col2, col3, col4 = st.columns(4)
             with col1:
-                if st.button("✅ Implement", key=f"impl_{rec['id']}", use_container_width=True):
+                if st.button("✅ Implement", key=f"impl_{rec['id']}", width="stretch"):
                     st.success(f"Action scheduled: {rec['title']}")
             with col2:
-                if st.button("⏰ Schedule", key=f"sched_{rec['id']}", use_container_width=True):
+                if st.button("⏰ Schedule", key=f"sched_{rec['id']}", width="stretch"):
                     st.info("Scheduling interface opened")
             with col3:
-                if st.button("📝 Modify", key=f"mod_{rec['id']}", use_container_width=True):
+                if st.button("📝 Modify", key=f"mod_{rec['id']}", width="stretch"):
                     st.info("Modification interface opened")
             with col4:
-                if st.button("❌ Dismiss", key=f"diss_{rec['id']}", use_container_width=True):
+                if st.button("❌ Dismiss", key=f"diss_{rec['id']}", width="stretch"):
                     st.warning("Recommendation dismissed")
             
             st.divider()
@@ -281,21 +285,21 @@ with tab2:
         'Est. Savings': ['₹15,000', '₹38,000', '₹12,000', '₹25,000', '₹5,000', '₹8,000', '₹3,000', '₹2,000']
     })
     
-    st.dataframe(all_recs, use_container_width=True, hide_index=True)
+    st.dataframe(all_recs, width="stretch", hide_index=True)
     
     st.markdown("#### ⚡ Bulk Actions")
     col1, col2, col3, col4 = st.columns(4)
     with col1:
-        if st.button("✅ Approve All Critical", use_container_width=True):
+        if st.button("✅ Approve All Critical", width="stretch"):
             st.success("All critical recommendations approved")
     with col2:
-        if st.button("⏰ Schedule All High", use_container_width=True):
+        if st.button("⏰ Schedule All High", width="stretch"):
             st.info("All high priority items scheduled")
     with col3:
-        if st.button("📧 Email Summary", use_container_width=True):
+        if st.button("📧 Email Summary", width="stretch"):
             st.success("Email sent successfully")
     with col4:
-        if st.button("📥 Export Report", use_container_width=True):
+        if st.button("📥 Export Report", width="stretch"):
             st.success("Report exported as CSV")
 
 with tab3:
@@ -382,7 +386,7 @@ with tab3:
         plot_bgcolor='rgba(240,240,240,0.3)'
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 with tab4:
     st.markdown('<div class="section-header">⚙️ AI Engine Configuration</div>', unsafe_allow_html=True)
@@ -447,13 +451,13 @@ with tab4:
     
     col1, col2, col3 = st.columns(3)
     with col1:
-        if st.button("💾 Save Settings", type="primary", use_container_width=True):
+        if st.button("💾 Save Settings", type="primary", width="stretch"):
             st.success("Settings saved successfully!")
     with col2:
-        if st.button("🔄 Reset to Defaults", use_container_width=True):
+        if st.button("🔄 Reset to Defaults", width="stretch"):
             st.info("Settings reset to defaults")
     with col3:
-        if st.button("🧪 Test AI Engine", use_container_width=True):
+        if st.button("🧪 Test AI Engine", width="stretch"):
             with st.spinner("Running AI diagnostics..."):
                 import time
                 time.sleep(2)
@@ -489,7 +493,7 @@ with tab5:
         )])
         
         fig.update_layout(title="Cost Savings (₹)", height=350, paper_bgcolor='white', plot_bgcolor='rgba(240,240,240,0.3)')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("#### 🌾 Yield Improvement")
@@ -510,7 +514,7 @@ with tab5:
             plot_bgcolor='rgba(240,240,240,0.3)'
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     st.markdown("#### ⚡ Resource Efficiency Improvements")
     
@@ -525,7 +529,7 @@ with tab5:
             gauge={'axis': {'range': [0, 100]}, 'bar': {'color': "#636EFA"}}
         ))
         fig.update_layout(height=250, paper_bgcolor='white')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         fig = go.Figure(go.Indicator(
@@ -536,7 +540,7 @@ with tab5:
             gauge={'axis': {'range': [0, 100]}, 'bar': {'color': "#00CC96"}}
         ))
         fig.update_layout(height=250, paper_bgcolor='white')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col3:
         fig = go.Figure(go.Indicator(
@@ -547,7 +551,7 @@ with tab5:
             gauge={'axis': {'range': [0, 100]}, 'bar': {'color': "#EF553B"}}
         ))
         fig.update_layout(height=250, paper_bgcolor='white')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     st.markdown("---")
     st.success("💡 **Key Insight:** AI recommendations have generated ₹2,45,000 net positive ROI with a 4.9x return on investment.")

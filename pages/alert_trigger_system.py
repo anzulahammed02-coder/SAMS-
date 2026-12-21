@@ -5,9 +5,11 @@ Production-ready intelligent notification and automation hub
 """
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
+from utils.config import db_path as _cfg_db_path  # audit M5: project-anchored DB path
 import pandas as pd
 import numpy as np
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import plotly.graph_objects as go
 import plotly.express as px
 import sys
@@ -45,8 +47,9 @@ st.set_page_config(
 class AlertDatabaseManager:
     """Secure database manager for alert system"""
     
-    def __init__(self, db_path: str = 'data/smart_agriculture.db'):
-        self.db_path = db_path
+    def __init__(self, db_path: str = None):
+        self.db_path = db_path or _cfg_db_path('domain')
+        os.makedirs(os.path.dirname(os.path.abspath(self.db_path)), exist_ok=True)
         self._ensure_tables_exist()
     
     def _get_connection(self):
@@ -242,8 +245,7 @@ class AlertDatabaseManager:
             conn = self._get_connection()
             cursor = conn.cursor()
             
-            since = datetime.now() - timedelta(days=days)
-            
+            since = (datetime.now(timezone.utc) - timedelta(days=days)).strftime('%Y-%m-%d %H:%M:%S')  # UTC, same clock as CURRENT_TIMESTAMP (audit H8)
             # Total alerts
             cursor.execute('''
                 SELECT COUNT(*) FROM alerts
@@ -295,7 +297,7 @@ class AlertDatabaseManager:
 
 if not st.session_state.get('authenticated', False):
     st.error("❌ Please login first")
-    if st.button("🔓 Login", use_container_width=True):
+    if st.button("🔓 Login", width="stretch"):
         st.switch_page("pages/0_Authentication.py")
     st.stop()
 
@@ -673,8 +675,8 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #ef4444; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #94a3b8; font-size: 0.9rem;">📧 {user_email}</div>
+                <div style="font-weight: 700; color: #ef4444; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #94a3b8; font-size: 0.9rem;">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
@@ -682,7 +684,7 @@ with col1:
     st.markdown(user_info_html, unsafe_allow_html=True)
 
 with col2:
-    if st.button(f"🚪 {t('logout')}", use_container_width=True):
+    if st.button(f"🚪 {t('logout')}", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -780,7 +782,7 @@ with tab1:
     col1, col2, col3, col4 = st.columns(4)
     
     with col1:
-        if st.button("✅ Acknowledge All", use_container_width=True, key="ack_all"):
+        if st.button("✅ Acknowledge All", width="stretch", key="ack_all"):
             acknowledged_count = 0
             for alert in active_alerts_data:
                 if not alert.get('acknowledged'):
@@ -792,11 +794,11 @@ with tab1:
                 st.rerun()
     
     with col2:
-        if st.button("🔕 Mute for 1 Hour", use_container_width=True, key="mute_all"):
+        if st.button("🔕 Mute for 1 Hour", width="stretch", key="mute_all"):
             st.markdown('<div class="info-box">🔕 Alerts muted for 1 hour</div>', unsafe_allow_html=True)
     
     with col3:
-        if st.button("📧 Email Summary", use_container_width=True, key="email_summary"):
+        if st.button("📧 Email Summary", width="stretch", key="email_summary"):
             st.markdown('<div class="success-box">📧 Summary email sent successfully!</div>', unsafe_allow_html=True)
     
     with col4:
@@ -853,19 +855,19 @@ with tab1:
             
             with col2:
                 if not alert.get('acknowledged'):
-                    if st.button("✅ Acknowledge", key=f"ack_{alert['alert_id']}", use_container_width=True):
+                    if st.button("✅ Acknowledge", key=f"ack_{alert['alert_id']}", width="stretch"):
                         if db_manager.acknowledge_alert(alert['alert_id'], user_id):
                             st.markdown('<div class="success-box">✅ Alert acknowledged</div>', unsafe_allow_html=True)
                             st.rerun()
                         else:
                             st.error("Failed to acknowledge alert")
                     
-                    if st.button("🔕 Mute", key=f"mute_{alert['alert_id']}", use_container_width=True):
+                    if st.button("🔕 Mute", key=f"mute_{alert['alert_id']}", width="stretch"):
                         st.markdown('<div class="info-box">🔕 Alert muted</div>', unsafe_allow_html=True)
                 else:
                     st.markdown('<div class="success-box" style="text-align: center; padding: 10px;">✅ Acknowledged</div>', unsafe_allow_html=True)
                 
-                if st.button("📊 Details", key=f"details_{alert['alert_id']}", use_container_width=True):
+                if st.button("📊 Details", key=f"details_{alert['alert_id']}", width="stretch"):
                     st.info("Opening detailed view...")
             
             st.markdown('</div>', unsafe_allow_html=True)
@@ -949,7 +951,7 @@ with tab2:
                     with col2:
                         end_time = st.time_input("To", value=datetime.strptime("22:00", "%H:%M").time())
             
-            submitted = st.form_submit_button("💾 Create Rule", type="primary", use_container_width=True)
+            submitted = st.form_submit_button("💾 Create Rule", type="primary", width="stretch")
             
             if submitted:
                 if not rule_name or not alert_message:
@@ -1026,16 +1028,16 @@ with tab2:
             col1, col2, col3 = st.columns(3)
             
             with col1:
-                if st.button("✏️ Edit", key=f"edit_{rule['name']}", use_container_width=True):
+                if st.button("✏️ Edit", key=f"edit_{rule['name']}", width="stretch"):
                     st.info("Opening edit interface...")
             
             with col2:
                 toggle_text = "⏸️ Disable" if rule['enabled'] else "▶️ Enable"
-                if st.button(toggle_text, key=f"toggle_{rule['name']}", use_container_width=True):
+                if st.button(toggle_text, key=f"toggle_{rule['name']}", width="stretch"):
                     st.success(f"Rule {'disabled' if rule['enabled'] else 'enabled'}")
             
             with col3:
-                if st.button("🗑️ Delete", key=f"delete_{rule['name']}", use_container_width=True):
+                if st.button("🗑️ Delete", key=f"delete_{rule['name']}", width="stretch"):
                     st.warning("Rule deleted")
 
 # ============================================================================
@@ -1159,7 +1161,7 @@ with tab3:
             )
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("### 🎯 Alerts by Category")
@@ -1190,7 +1192,7 @@ with tab3:
             )
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     st.markdown("---")
     
@@ -1222,7 +1224,7 @@ with tab3:
             })
         
         history_df = pd.DataFrame(history_display)
-        st.dataframe(history_df, use_container_width=True, hide_index=True)
+        st.dataframe(history_df, width="stretch", hide_index=True)
     else:
         st.info("No alert history available")
     
@@ -1319,7 +1321,7 @@ with tab4:
             if weekly_report:
                 weekly_day = st.selectbox("Send on", ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
         
-        submitted = st.form_submit_button("💾 Save Notification Preferences", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("💾 Save Notification Preferences", type="primary", width="stretch")
         
         if submitted:
             st.markdown('<div class="success-box">✅ Notification preferences saved successfully!</div>', unsafe_allow_html=True)
@@ -1340,7 +1342,7 @@ with tab4:
     }
     
     notifications_df = pd.DataFrame(notifications_data)
-    st.dataframe(notifications_df, use_container_width=True, hide_index=True)
+    st.dataframe(notifications_df, width="stretch", hide_index=True)
     
     st.markdown("<br>", unsafe_allow_html=True)
     
@@ -1425,7 +1427,7 @@ with tab5:
             
             rate_limit = st.number_input("API Rate Limit (requests/min)", 10, 1000, 100)
         
-        submitted = st.form_submit_button("💾 Save All Settings", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("💾 Save All Settings", type="primary", width="stretch")
         
         if submitted:
             st.markdown('<div class="success-box">✅ Alert system settings saved successfully!</div>', unsafe_allow_html=True)
@@ -1439,19 +1441,19 @@ with tab5:
     col1, col2, col3, col4 = st.columns(4)
     
     with col1:
-        if st.button("📧 Test Email", use_container_width=True, key="test_email"):
+        if st.button("📧 Test Email", width="stretch", key="test_email"):
             st.markdown('<div class="success-box">📧 Test email sent successfully!</div>', unsafe_allow_html=True)
     
     with col2:
-        if st.button("💬 Test SMS", use_container_width=True, key="test_sms"):
+        if st.button("💬 Test SMS", width="stretch", key="test_sms"):
             st.markdown('<div class="success-box">💬 Test SMS sent successfully!</div>', unsafe_allow_html=True)
     
     with col3:
-        if st.button("📱 Test Push", use_container_width=True, key="test_push"):
+        if st.button("📱 Test Push", width="stretch", key="test_push"):
             st.markdown('<div class="success-box">📱 Test push notification sent successfully!</div>', unsafe_allow_html=True)
     
     with col4:
-        if st.button("🔔 Test All", use_container_width=True, key="test_all"):
+        if st.button("🔔 Test All", width="stretch", key="test_all"):
             st.markdown('<div class="success-box">🔔 All test notifications sent!</div>', unsafe_allow_html=True)
     
     st.markdown("---")

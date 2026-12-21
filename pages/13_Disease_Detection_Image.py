@@ -2,6 +2,7 @@
 # COMPLETE DISEASE DETECTION WITH ALL FIXES
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 from PIL import Image
 import numpy as np
 from datetime import datetime
@@ -30,7 +31,7 @@ def require_login():
     """Redirect if not authenticated"""
     if not st.session_state.get('authenticated', False):
         st.error("❌ Please login to access this page")
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -43,9 +44,9 @@ try:
     translator = get_translator()
     try:
         translator.load_page_translations('disease_detection')
-    except:
+    except Exception:
         pass
-except:
+except Exception:
     HAS_I18N = False
     def t(key):
         translations = {
@@ -306,8 +307,8 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div class="user-name">{user_name}</div>
-                <div class="user-email">📧 {user_email}</div>
+                <div class="user-name">{_esc(user_name)}</div>
+                <div class="user-email">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
@@ -315,7 +316,7 @@ with col1:
     st.markdown(user_info_html, unsafe_allow_html=True)
 
 with col2:
-    if st.button(f"🚪 {t('logout')}", use_container_width=True):
+    if st.button(f"🚪 {t('logout')}", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -453,7 +454,7 @@ st.markdown("""
 <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%); 
             padding: 30px; border-radius: 15px; border: 2px solid rgba(34, 197, 94, 0.3); margin-bottom: 20px;">
     <h1 style="color: #f0fdf4; margin: 0;">🔬 Plant Disease Detection</h1>
-    <p style="color: #cbd5e1; margin: 5px 0 0 0;">Upload plant/crop images to detect diseases accurately</p>
+    <p style="color: #cbd5e1; margin: 5px 0 0 0;">Upload a plant/crop photo for a quick colour-based screening (demo heuristic - not a trained AI model)</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -505,11 +506,11 @@ with tab1:
         st.markdown("<br>", unsafe_allow_html=True)
         
         if uploaded_file is not None:
-            image = Image.open(uploaded_file)
-            st.image(image, caption="Uploaded Image", use_container_width=True)
+            image = Image.open(uploaded_file).convert("RGB")   # audit M11: RGBA/gray/palette safe
+            st.image(image, caption="Uploaded Image", width="stretch")
             st.info(f"📏 Image: {image.size[0]}x{image.size[1]} pixels")
             
-            if st.button("🔍 Analyze Plant", type="primary", use_container_width=True):
+            if st.button("🔍 Analyze Plant", type="primary", width="stretch"):
                 with st.spinner("Validating image and analyzing disease..."):
                     import time
                     time.sleep(2)
@@ -571,6 +572,8 @@ with tab1:
             """, unsafe_allow_html=True)
             
             st.progress(confidence)
+            st.caption("ℹ️ This result is a rough estimate from average image colours, not a laboratory or AI-model diagnosis. "
+                       "The percentage is a heuristic score, not a measured accuracy. Please confirm with an agronomist.")
             
             st.markdown("#### 📝 Description")
             st.info(disease_info['description'])
@@ -591,15 +594,15 @@ with tab1:
             
             col1, col2, col3 = st.columns(3)
             with col1:
-                if st.button("💾 Save to History", use_container_width=True):
+                if st.button("💾 Save to History", width="stretch"):
                     st.success("✅ Saved!")
             with col2:
-                if st.button("🔄 Analyze Another", use_container_width=True):
+                if st.button("🔄 Analyze Another", width="stretch"):
                     if 'current_detection' in st.session_state:
                         del st.session_state.current_detection
                     st.rerun()
             with col3:
-                if st.button("🏠 Back Home", use_container_width=True):
+                if st.button("🏠 Back Home", width="stretch"):
                     st.switch_page("Home.py")
         else:
             st.info("👈 Upload and analyze an image to see results")
@@ -609,7 +612,7 @@ with tab2:
     
     if st.session_state.detection_history:
         history_df = pd.DataFrame(st.session_state.detection_history)
-        st.dataframe(history_df, use_container_width=True, hide_index=True)
+        st.dataframe(history_df, width="stretch", hide_index=True)
         
         st.divider()
         col1, col2, col3 = st.columns(3)
@@ -659,7 +662,7 @@ with st.sidebar:
     st.markdown("---")
     
     # Back to Home button
-    if st.button("🏠 Back to Home", use_container_width=True, type="primary"):
+    if st.button("🏠 Back to Home", width="stretch", type="primary"):
         st.switch_page("Home.py")
     
     st.markdown("---")

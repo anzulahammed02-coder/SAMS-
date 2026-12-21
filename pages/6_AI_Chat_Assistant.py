@@ -2,6 +2,7 @@
 # ENHANCED AI CHAT ASSISTANT - COMPLETE AGRICULTURE INTELLIGENCE
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 from datetime import datetime
 import json
 import os
@@ -28,7 +29,7 @@ def require_login():
     """Redirect if not authenticated"""
     if not st.session_state.get('authenticated', False):
         st.error("❌ Please login to access AI Chat Assistant")
-        if st.button("🔓 Login Now", use_container_width=True, type="primary"):
+        if st.button("🔓 Login Now", width="stretch", type="primary"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -41,7 +42,7 @@ require_login()
 try:
     from utils.chat_knowledge_base import agriculture_kb
     HAS_KB = True
-except:
+except Exception:
     HAS_KB = False
     st.warning("⚠️ Knowledge base not available. Using fallback mode.")
 
@@ -50,7 +51,7 @@ try:
     translator = get_translator()
     translator.load_page_translations('chat')
     def t(key): return translator.get(key, key)
-except:
+except Exception:
     def t(key): return key
 
 # ============================================================================
@@ -290,15 +291,15 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2.5rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #e8f5e9; font-size: 1.2rem;">{user_name}</div>
-                <div style="color: #94a3b8; font-size: 0.95rem;">📧 {user_email} • 🎭 {user_role.capitalize()}</div>
+                <div style="font-weight: 700; color: #e8f5e9; font-size: 1.2rem;">{_esc(user_name)}</div>
+                <div style="color: #94a3b8; font-size: 0.95rem;">📧 {_esc(user_email)} • 🎭 {user_role.capitalize()}</div>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
 with col2:
-    if st.button("🚪 Logout", use_container_width=True, type="secondary"):
+    if st.button("🚪 Logout", width="stretch", type="secondary"):
         for key in ['authenticated', 'user_id', 'user_name', 'user_email', 'user_role']:
             if key in st.session_state:
                 del st.session_state[key]
@@ -343,7 +344,7 @@ with st.expander("💡 **Quick Questions - Click for Instant Answers**", expande
     cols = st.columns(2)
     for idx, question in enumerate(quick_questions):
         with cols[idx % 2]:
-            if st.button(question, key=f"quick_{idx}", use_container_width=True):
+            if st.button(question, key=f"quick_{idx}", width="stretch"):
                 st.session_state.messages.append({"role": "user", "content": question})
                 
                 if HAS_KB:
@@ -398,7 +399,7 @@ st.markdown("### 🛠️ Chat Actions")
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    if st.button("💾 Save Chat", use_container_width=True):
+    if st.button("💾 Save Chat", width="stretch"):
         chat_data = {
             'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
             'user': user_name,
@@ -415,11 +416,11 @@ with col1:
             with open(filename, 'w', encoding='utf-8') as f:
                 json.dump(chat_data, f, indent=2, ensure_ascii=False)
             st.success(f"✅ Chat saved! ({len(st.session_state.messages)} messages)")
-        except:
+        except Exception:
             st.success("✅ Chat saved to session!")
 
 with col2:
-    if st.button("🔄 New Chat", use_container_width=True):
+    if st.button("🔄 New Chat", width="stretch"):
         st.session_state.chat_stats['total_chats'] += 1
         st.session_state.messages = [
             {"role": "assistant", "content": "👋 Fresh chat started! How can I help you today?"}
@@ -446,11 +447,11 @@ Messages: {len(st.session_state.messages)}
         data=chat_text,
         file_name=f"chat_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt",
         mime="text/plain",
-        use_container_width=True
+        width="stretch"
     )
 
 with col4:
-    if st.button("🏠 Home", use_container_width=True, type="primary"):
+    if st.button("🏠 Home", width="stretch", type="primary"):
         st.switch_page("Home.py")
 
 # ============================================================================
@@ -533,7 +534,7 @@ with st.sidebar:
     ]
     
     for emoji, name, page in modules:
-        if st.button(f"{emoji} {name}", use_container_width=True, key=f"nav_{page}"):
+        if st.button(f"{emoji} {name}", width="stretch", key=f"nav_{page}"):
             st.switch_page(page)
     
     st.markdown("---")
@@ -549,7 +550,7 @@ with st.sidebar:
                 st.caption(f"💬 {len(chat['messages'])} messages")
                 st.divider()
         
-        if st.button("🗑️ Clear History", use_container_width=True):
+        if st.button("🗑️ Clear History", width="stretch"):
             st.session_state.chat_history_saved = []
             st.success("History cleared!")
             st.rerun()

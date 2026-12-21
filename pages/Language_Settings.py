@@ -175,9 +175,9 @@ for lang_code, lang_info in languages.items():
     
     with col2:
         if lang_code == current_lang:
-            st.button(f"✅ Active", key=f"btn_{lang_code}", disabled=True, use_container_width=True)
+            st.button(f"✅ Active", key=f"btn_{lang_code}", disabled=True, width="stretch")
         else:
-            if st.button(f"Select", key=f"btn_{lang_code}", use_container_width=True):
+            if st.button(f"Select", key=f"btn_{lang_code}", width="stretch"):
                 translator.set_language(lang_code)
                 st.session_state.language = lang_code
                 st.success(f"✅ Language changed to {lang_info['name']}!")
@@ -192,11 +192,11 @@ st.markdown("---")
 col1, col2 = st.columns(2)
 
 with col1:
-    if st.button("🏠 Back to Home", use_container_width=True):
+    if st.button("🏠 Back to Home", width="stretch"):
         st.switch_page("Home.py")
 
 with col2:
-    if st.button("🚁 Drone Footage", use_container_width=True):
+    if st.button("🚁 Drone Footage", width="stretch"):
         st.switch_page("pages/drone_footage_display.py")
 
 # Footer

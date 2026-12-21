@@ -1,3 +1,4 @@
+from utils.config import db_path as _cfg_db_path
 """
 Database Setup and Management for Smart Agriculture System
 Handles SQLite database operations for sensor data, logs, and alerts
@@ -11,8 +12,9 @@ import os
 class AgricultureDatabase:
     """Manages SQLite database for agriculture system"""
     
-    def __init__(self, db_path='database/agriculture.db'):
-        self.db_path = db_path
+    def __init__(self, db_path=None):
+        self.db_path = db_path or _cfg_db_path('sensor')
+        os.makedirs(os.path.dirname(os.path.abspath(self.db_path)), exist_ok=True)
         self._ensure_directory_exists()
         self.conn = None
         self.cursor = None

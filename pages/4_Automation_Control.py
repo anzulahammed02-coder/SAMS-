@@ -1,4 +1,6 @@
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
+from utils.config import db_path as _cfg_db_path  # audit M5: project-anchored DB path
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
@@ -38,10 +40,10 @@ def require_login():
         try:
             from utils.i18n import t
             st.error(f"❌ {t('please_login')}")
-        except:
+        except Exception:
             st.error("❌ Please login first")
         
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -55,7 +57,7 @@ try:
     
     def t(key):
         return translator.t(key)
-except:
+except Exception:
     # Fallback if translation fails
     def t(key):
         fallback_translations = {
@@ -116,8 +118,8 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #1B5E20; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #666; font-size: 0.9rem;">📧 {user_email}</div>
+                <div style="font-weight: 700; color: #86efac; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
@@ -125,7 +127,7 @@ with col1:
     st.markdown(user_info_html, unsafe_allow_html=True)
 
 with col2:
-    if st.button(f"🚪 {t('logout')}", use_container_width=True):
+    if st.button(f"🚪 {t('logout')}", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -150,7 +152,7 @@ if 'simulator' not in st.session_state:
     st.session_state.simulator = IoTSensorSimulator()
 
 if 'db' not in st.session_state:
-    st.session_state.db = AgricultureDatabase(db_path="database/agriculture.db")
+    st.session_state.db = AgricultureDatabase(db_path=_cfg_db_path("sensor"))
 
 if 'predictor' not in st.session_state:
     st.session_state.predictor = IrrigationPredictor()
@@ -212,7 +214,7 @@ with st.sidebar:
     st.metric("Total Runtime", f"{st.session_state.total_runtime:.1f} min")
     st.metric("Water Used", f"{st.session_state.total_water_used:.1f} L")
     
-    if st.button("🔄 Reset Statistics", use_container_width=True):
+    if st.button("🔄 Reset Statistics", width="stretch"):
         st.session_state.total_runtime = 0
         st.session_state.total_water_used = 0
         st.success("Statistics reset!")
@@ -246,7 +248,7 @@ with col1:
         col_btn1, col_btn2, col_btn3 = st.columns(3)
         
         with col_btn1:
-            if st.button("▶️ START", type="primary", use_container_width=True, disabled=st.session_state.pump_status):
+            if st.button("▶️ START", type="primary", width="stretch", disabled=st.session_state.pump_status):
                 st.session_state.pump_status = True
                 st.session_state.pump_start_time = datetime.now()
                 
@@ -263,7 +265,7 @@ with col1:
                 st.rerun()
         
         with col_btn2:
-            if st.button("⏹️ STOP", type="secondary", use_container_width=True, disabled=not st.session_state.pump_status):
+            if st.button("⏹️ STOP", type="secondary", width="stretch", disabled=not st.session_state.pump_status):
                 if st.session_state.pump_start_time:
                     # Calculate runtime
                     runtime = (datetime.now() - st.session_state.pump_start_time).total_seconds() / 60
@@ -295,7 +297,7 @@ with col1:
                 format_func=lambda x: f"{x} min"
             )
             
-            if st.button("⏱️ TIMED", use_container_width=True, disabled=st.session_state.pump_status):
+            if st.button("⏱️ TIMED", width="stretch", disabled=st.session_state.pump_status):
                 st.session_state.pump_status = True
                 st.session_state.pump_start_time = datetime.now()
                 
@@ -332,7 +334,7 @@ with col1:
             if not st.session_state.pump_status:
                 st.warning(f"⚠️ Moisture ({current_reading['soil_moisture']:.1f}%) below threshold ({st.session_state.auto_threshold}%)")
                 
-                if st.button("🤖 AI Recommends: START IRRIGATION", type="primary", use_container_width=True):
+                if st.button("🤖 AI Recommends: START IRRIGATION", type="primary", width="stretch"):
                     st.session_state.pump_status = True
                     st.session_state.pump_start_time = datetime.now()
                     
@@ -376,7 +378,7 @@ with col2:
         }
     ))
     fig.update_layout(height=250)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     # Other metrics
     st.metric("🌡️ Temperature", f"{current_reading['temperature']:.1f}°C")
@@ -405,7 +407,7 @@ with tab1:
         display_df = history[['timestamp', 'action', 'duration_minutes', 'water_used_liters', 'trigger_type']].copy()
         display_df.columns = ['Time', 'Action', 'Duration (min)', 'Water Used (L)', 'Trigger']
         
-        st.dataframe(display_df, use_container_width=True, hide_index=True)
+        st.dataframe(display_df, width="stretch", hide_index=True)
     else:
         st.info("No irrigation events recorded yet")
 
@@ -427,7 +429,7 @@ with tab2:
                 color='water_used_liters',
                 color_continuous_scale='Blues'
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         
         with col2:
             # Trigger type distribution
@@ -439,7 +441,7 @@ with tab2:
                 title='Irrigation Triggers',
                 color_discrete_sequence=px.colors.qualitative.Set3
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         
         # Summary statistics
         st.subheader("📊 Summary Statistics")

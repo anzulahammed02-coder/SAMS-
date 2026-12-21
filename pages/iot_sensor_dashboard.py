@@ -2,6 +2,7 @@
 # IoT Sensor Dashboard - COMPLETE WITH TRANSLATIONS
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -34,10 +35,10 @@ def require_login():
         try:
             from utils.i18n import t
             st.error(f"❌ {t('please_login')}")
-        except:
+        except Exception:
             st.error("❌ Please login first")
         
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -51,7 +52,7 @@ try:
     
     def t(key):
         return translator.t(key)
-except:
+except Exception:
     def t(key):
         fallback = {
             'page_title': 'IoT Sensor Dashboard',
@@ -229,15 +230,15 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #a78bfa; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {user_email}</div>
+                <div style="font-weight: 700; color: #a78bfa; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
 with col2:
-    if st.button(f"🚪 {t('logout')}", use_container_width=True):
+    if st.button(f"🚪 {t('logout')}", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -266,7 +267,7 @@ with col1:
 with col2:
     view_mode = st.selectbox("View Mode", ["Grid View", "List View", "Map View"])
 with col3:
-    if st.button("🔄 Refresh Now", use_container_width=True):
+    if st.button("🔄 Refresh Now", width="stretch"):
         st.rerun()
 
 # ============================================================================
@@ -372,7 +373,7 @@ with tab1:
     # Live data stream
     st.markdown("##### 📈 Live Data Stream (Last 30 seconds)")
     
-    timestamps = pd.date_range(end=datetime.now(), periods=30, freq='S')
+    timestamps = pd.date_range(end=datetime.now(), periods=30, freq='s')
     temp_data = np.random.uniform(28, 32, 30)
     humidity_data = np.random.uniform(60, 75, 30)
     soil_moisture = np.random.uniform(25, 35, 30)
@@ -401,7 +402,7 @@ with tab1:
         font=dict(color='#f0fdf4')
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 # ========== TAB 2: ENVIRONMENTAL ==========
 with tab2:
@@ -444,7 +445,7 @@ with tab2:
             font=dict(color='#f0fdf4')
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("##### 💧 Humidity Levels")
@@ -472,12 +473,12 @@ with tab2:
             font=dict(color='#f0fdf4')
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     # 24-hour trends
     st.markdown("##### 📊 24-Hour Environmental Trends")
     
-    hours = pd.date_range(end=datetime.now(), periods=24, freq='H')
+    hours = pd.date_range(end=datetime.now(), periods=24, freq='h')
     temp_24h = 25 + 8 * np.sin(np.linspace(0, 2*np.pi, 24)) + np.random.normal(0, 1, 24)
     humidity_24h = 70 - 15 * np.sin(np.linspace(0, 2*np.pi, 24)) + np.random.normal(0, 2, 24)
     
@@ -508,7 +509,7 @@ with tab2:
         font=dict(color='#f0fdf4')
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 # ========== TAB 3: IRRIGATION ==========
 with tab3:
@@ -597,7 +598,7 @@ with tab4:
         font=dict(color='#f0fdf4')
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 # ========== TAB 5: SYSTEM ==========
 with tab5:
@@ -620,7 +621,7 @@ with tab5:
         'Last Check': ['1 min ago', '2 min ago', '1 min ago', '5 min ago', '3 min ago']
     })
     
-    st.dataframe(system_data, use_container_width=True, hide_index=True)
+    st.dataframe(system_data, width="stretch", hide_index=True)
 
 # ============================================================================
 # SIDEBAR
@@ -643,5 +644,5 @@ with st.sidebar:
     
     st.markdown("---")
     
-    if st.button(f"🏠 {t('Back Home')}", use_container_width=True):
+    if st.button(f"🏠 {t('Back Home')}", width="stretch"):
         st.switch_page("Home.py")

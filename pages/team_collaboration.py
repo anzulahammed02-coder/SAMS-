@@ -10,6 +10,13 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# --- audit C5: authentication required for this page ---
+from utils.auth_guard import require_login
+require_login()
+
+from utils.ui_notices import demo_not_saved_notice
+demo_not_saved_notice("Tasks and members you add")
+
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
@@ -87,7 +94,7 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs(["👥 Team", "✅ Tasks", "💬 Chat", "
 with tab1:
     st.markdown("### 👥 Team Members")
     
-    if st.button("➕ Add Team Member", type="primary", use_container_width=True):
+    if st.button("➕ Add Team Member", type="primary", width="stretch"):
         st.session_state.show_add_member = True
     
     if st.session_state.show_add_member:
@@ -102,12 +109,12 @@ with tab1:
             
             col1, col2 = st.columns(2)
             with col1:
-                if st.button("✅ Add Member", use_container_width=True):
+                if st.button("✅ Add Member", width="stretch"):
                     st.success("✅ Team member added successfully!")
                     st.session_state.show_add_member = False
                     st.rerun()
             with col2:
-                if st.button("❌ Cancel", use_container_width=True):
+                if st.button("❌ Cancel", width="stretch"):
                     st.session_state.show_add_member = False
                     st.rerun()
     
@@ -142,7 +149,7 @@ with tab2:
     
     col1, col2, col3 = st.columns(3)
     with col1:
-        if st.button("➕ New Task", type="primary", use_container_width=True):
+        if st.button("➕ New Task", type="primary", width="stretch"):
             st.session_state.show_new_task = True
     with col2:
         view = st.selectbox("View", ["All Tasks", "My Tasks", "Team Tasks"])
@@ -165,12 +172,12 @@ with tab2:
             
             col1, col2 = st.columns(2)
             with col1:
-                if st.button("✅ Create Task", use_container_width=True):
+                if st.button("✅ Create Task", width="stretch"):
                     st.success("✅ Task created and assigned!")
                     st.session_state.show_new_task = False
                     st.rerun()
             with col2:
-                if st.button("❌ Cancel", use_container_width=True):
+                if st.button("❌ Cancel", width="stretch"):
                     st.session_state.show_new_task = False
                     st.rerun()
     
@@ -187,7 +194,7 @@ with tab2:
         'Progress': ['60%', '100%', '0%', '0%', '100%']
     })
     
-    st.dataframe(tasks_df, use_container_width=True, hide_index=True)
+    st.dataframe(tasks_df, width="stretch", hide_index=True)
 
 with tab3:
     st.markdown("### 💬 Team Chat")
@@ -198,7 +205,7 @@ with tab3:
         st.markdown("**Channels**")
         channels = ["# General", "# Field Updates", "# Equipment", "# Announcements"]
         for channel in channels:
-            if st.button(channel, key=f"channel_{channel}", use_container_width=True):
+            if st.button(channel, key=f"channel_{channel}", width="stretch"):
                 st.session_state.selected_channel = channel
     
     with col2:
@@ -221,7 +228,7 @@ with tab3:
         st.divider()
         
         new_msg = st.text_area("Type your message...", height=80)
-        if st.button("📤 Send Message", type="primary", use_container_width=True):
+        if st.button("📤 Send Message", type="primary", width="stretch"):
             st.success("✅ Message sent!")
 
 with tab4:
@@ -258,7 +265,7 @@ with tab4:
         'Attendance': ['98%', '100%', '95%', '97%', '93%']
     })
     
-    st.dataframe(performance_df, use_container_width=True, hide_index=True)
+    st.dataframe(performance_df, width="stretch", hide_index=True)
     
     st.divider()
     
@@ -271,7 +278,7 @@ with tab4:
     fig.add_trace(go.Bar(x=weeks, y=completed, marker_color='#22c55e', text=completed, textposition='outside'))
     fig.update_layout(xaxis_title="Week", yaxis_title="Tasks Completed", height=350, 
                      paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0.1)')
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 with tab5:
     st.markdown("### ⚙️ Team Settings")
@@ -325,7 +332,7 @@ with tab5:
         value="Jan 26 - Republic Day\nAug 15 - Independence Day\nOct 2 - Gandhi Jayanti",
         height=100)
     
-    if st.button("💾 Save Team Settings", type="primary", use_container_width=True):
+    if st.button("💾 Save Team Settings", type="primary", width="stretch"):
         st.success("✅ Team settings saved successfully!")
 
 with st.sidebar:

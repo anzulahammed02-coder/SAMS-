@@ -4,7 +4,10 @@ Farmer Community Forum - Professional Implementation
 Secure, production-ready community platform for farmers to connect, share knowledge, and collaborate
 """
 
+import os
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
+from utils.config import db_path as _cfg_db_path  # audit M5: project-anchored DB path
 import pandas as pd
 from datetime import datetime, timedelta
 import json
@@ -35,8 +38,9 @@ st.set_page_config(
 class ForumDatabaseManager:
     """Secure database manager for community forum"""
     
-    def __init__(self, db_path: str = 'data/smart_agriculture.db'):
-        self.db_path = db_path
+    def __init__(self, db_path: str = None):
+        self.db_path = db_path or _cfg_db_path('domain')
+        os.makedirs(os.path.dirname(os.path.abspath(self.db_path)), exist_ok=True)
         self._ensure_tables_exist()
     
     def _get_connection(self):
@@ -409,7 +413,7 @@ def require_login():
     """Redirect if not authenticated"""
     if not st.session_state.get('authenticated', False):
         st.error("❌ Please login first to access the community forum")
-        if st.button("🔓 Go to Login", use_container_width=True):
+        if st.button("🔓 Go to Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -621,9 +625,9 @@ with tab1:
                 
                 col1, col2 = st.columns(2)
                 with col1:
-                    submitted = st.form_submit_button("📤 Post", type="primary", use_container_width=True)
+                    submitted = st.form_submit_button("📤 Post", type="primary", width="stretch")
                 with col2:
-                    if st.form_submit_button("❌ Cancel", use_container_width=True):
+                    if st.form_submit_button("❌ Cancel", width="stretch"):
                         st.session_state.show_new_post = False
                         st.rerun()
                 
@@ -684,7 +688,7 @@ with tab1:
                             st.info("Post options")
                     
                     # Post title and content
-                    st.markdown(f'<div class="post-title">{post["title"]}</div>', unsafe_allow_html=True)
+                    st.markdown(f'<div class="post-title">{_esc(post["title"])}</div>', unsafe_allow_html=True)
                     
                     # Show truncated content
                     content = post["content"]
@@ -826,9 +830,9 @@ with tab3:
         
         col1, col2 = st.columns(2)
         with col1:
-            submitted = st.form_submit_button("❓ Post Question", type="primary", use_container_width=True)
+            submitted = st.form_submit_button("❓ Post Question", type="primary", width="stretch")
         with col2:
-            if st.form_submit_button("💾 Save as Draft", use_container_width=True):
+            if st.form_submit_button("💾 Save as Draft", width="stretch"):
                 st.info("Draft saved")
         
         if submitted:
@@ -914,7 +918,7 @@ with tab4:
                 })
             
             your_posts_df = pd.DataFrame(posts_data)
-            st.dataframe(your_posts_df, use_container_width=True, hide_index=True)
+            st.dataframe(your_posts_df, width="stretch", hide_index=True)
         else:
             st.info("You haven't created any posts yet. Share your knowledge!")
     
@@ -970,7 +974,7 @@ with tab5:
             "General Discussion"
         ], default=["Crops & Cultivation", "Tips & Tricks"])
         
-        submitted = st.form_submit_button("💾 Save Settings", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("💾 Save Settings", type="primary", width="stretch")
         
         if submitted:
             st.success("✅ Forum settings saved!")
@@ -1004,7 +1008,7 @@ except ImportError:
 # ============================================================================
 
 st.divider()
-if st.button("🚪 Logout", use_container_width=True, key="logout_btn"):
+if st.button("🚪 Logout", width="stretch", key="logout_btn"):
     st.session_state.authenticated = False
     st.session_state.user_id = None
     st.session_state.user_name = None

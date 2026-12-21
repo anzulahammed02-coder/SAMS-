@@ -5,6 +5,7 @@ Production-ready financial management system for smart agriculture
 """
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
@@ -25,13 +26,16 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+from utils.ui_notices import session_only_notice  # audit M9
+session_only_notice()
+
 # ============================================================================
 # AUTHENTICATION CHECK
 # ============================================================================
 
 if not st.session_state.get('authenticated', False):
     st.error("❌ Please login first")
-    if st.button("🔓 Login", use_container_width=True):
+    if st.button("🔓 Login", width="stretch"):
         st.switch_page("pages/0_Authentication.py")
     st.stop()
 
@@ -53,7 +57,7 @@ if user_role not in ['farmer', 'admin']:
 try:
     from utils.database_setup import AgricultureDatabase
     HAS_DATABASE = True
-except:
+except Exception:
     HAS_DATABASE = False
 
 try:
@@ -61,12 +65,12 @@ try:
     translator = get_translator()
     try:
         translator.load_page_translations('profit_tracker')
-    except:
+    except Exception:
         pass
     
     def t(key):
         return translator.t(key)
-except:
+except Exception:
     def t(key):
         fallback = {
             'page_title': 'Profit & Cost Tracker',
@@ -417,7 +421,7 @@ st.markdown(f"""
 if HAS_DATABASE and 'db' not in st.session_state:
     try:
         st.session_state.db = AgricultureDatabase()
-    except:
+    except Exception:
         st.session_state.db = None
 
 # Initialize transactions in session state
@@ -432,7 +436,7 @@ if HAS_DATABASE and st.session_state.db and not st.session_state.transactions:
         if user_id:
             # Load user's transactions
             pass  # Implement if database has transactions table
-    except:
+    except Exception:
         pass
 
 # ============================================================================
@@ -450,8 +454,8 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #fbbf24; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #94a3b8; font-size: 0.9rem;">📧 {user_email}</div>
+                <div style="font-weight: 700; color: #fbbf24; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #94a3b8; font-size: 0.9rem;">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
@@ -459,7 +463,7 @@ with col1:
     st.markdown(user_info_html, unsafe_allow_html=True)
 
 with col2:
-    if st.button(f"🚪 {t('logout')}", use_container_width=True):
+    if st.button(f"🚪 {t('logout')}", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -511,7 +515,7 @@ def save_transaction(transaction):
         try:
             # Save to database
             pass  # Implement database save
-        except:
+        except Exception:
             pass
 
 # ============================================================================
@@ -663,7 +667,7 @@ with tab1:
                 yaxis=dict(gridcolor='rgba(251, 191, 36, 0.1)', title='Amount (₹)')
             )
             
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         
         with col2:
             # Expense breakdown by category
@@ -697,7 +701,7 @@ with tab1:
                     hovertemplate='<b>%{label}</b><br>Amount: ₹%{value:,.2f}<br>Percentage: %{percent}<extra></extra>'
                 )
                 
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
             else:
                 st.markdown('<div class="warning-message">📊 No expense data to display. Add expenses to see the breakdown.</div>', unsafe_allow_html=True)
         
@@ -735,7 +739,7 @@ with tab1:
             )
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
     else:
         st.markdown('<div class="warning-message">📝 No transactions recorded yet. Add income or expenses to see analytics.</div>', unsafe_allow_html=True)
@@ -788,10 +792,10 @@ with tab2:
         col1, col2 = st.columns(2)
         
         with col1:
-            submit_income = st.form_submit_button("💾 Add Income", use_container_width=True)
+            submit_income = st.form_submit_button("💾 Add Income", width="stretch")
         
         with col2:
-            clear_income = st.form_submit_button("🔄 Clear Form", use_container_width=True)
+            clear_income = st.form_submit_button("🔄 Clear Form", width="stretch")
         
         if submit_income:
             if income_amount <= 0:
@@ -869,10 +873,10 @@ with tab3:
         col1, col2 = st.columns(2)
         
         with col1:
-            submit_expense = st.form_submit_button("💾 Add Expense", use_container_width=True)
+            submit_expense = st.form_submit_button("💾 Add Expense", width="stretch")
         
         with col2:
-            clear_expense = st.form_submit_button("🔄 Clear Form", use_container_width=True)
+            clear_expense = st.form_submit_button("🔄 Clear Form", width="stretch")
         
         if submit_expense:
             if expense_amount <= 0:
@@ -1041,7 +1045,7 @@ with tab4:
                 )
             )
             
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
             
             st.markdown("---")
             
@@ -1080,7 +1084,7 @@ with tab4:
                         hovertemplate='<b>%{y}</b><br>Amount: ₹%{x:,.2f}<extra></extra>'
                     )
                     
-                    st.plotly_chart(fig, use_container_width=True)
+                    st.plotly_chart(fig, width="stretch")
                 else:
                     st.info("No income data in selected period")
             
@@ -1114,7 +1118,7 @@ with tab4:
                         hovertemplate='<b>%{y}</b><br>Amount: ₹%{x:,.2f}<extra></extra>'
                     )
                     
-                    st.plotly_chart(fig, use_container_width=True)
+                    st.plotly_chart(fig, width="stretch")
                 else:
                     st.info("No expense data in selected period")
             
@@ -1132,7 +1136,7 @@ with tab4:
                     data=csv_data,
                     file_name=f"financial_report_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.csv",
                     mime="text/csv",
-                    use_container_width=True
+                    width="stretch"
                 )
             
             with col2:
@@ -1142,11 +1146,11 @@ with tab4:
                     data=json_data,
                     file_name=f"financial_report_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.json",
                     mime="application/json",
-                    use_container_width=True
+                    width="stretch"
                 )
             
             with col3:
-                if st.button("📧 Email Report", use_container_width=True):
+                if st.button("📧 Email Report", width="stretch"):
                     st.info("📧 Email functionality will be available soon!")
         
         else:
@@ -1214,7 +1218,7 @@ with tab5:
         
         st.dataframe(
             display_formatted,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config={
                 'date': st.column_config.TextColumn('Date', width='small'),
@@ -1234,7 +1238,7 @@ with tab5:
         col1, col2, col3 = st.columns(3)
         
         with col1:
-            if st.button("📥 Export Filtered Data", use_container_width=True):
+            if st.button("📥 Export Filtered Data", width="stretch"):
                 csv = display_df.to_csv(index=False)
                 st.download_button(
                     "💾 Download CSV",
@@ -1244,11 +1248,11 @@ with tab5:
                 )
         
         with col2:
-            if st.button("🔄 Refresh Data", use_container_width=True):
+            if st.button("🔄 Refresh Data", width="stretch"):
                 st.rerun()
         
         with col3:
-            if st.button("🗑️ Clear All Data", type="secondary", use_container_width=True):
+            if st.button("🗑️ Clear All Data", type="secondary", width="stretch"):
                 if st.checkbox("⚠️ Confirm: This will delete ALL transactions!"):
                     st.session_state.transactions = []
                     st.success("✅ All transaction data cleared!")
@@ -1289,7 +1293,7 @@ with tab6:
                 format="%.2f"
             )
             
-            if st.form_submit_button("💾 Save Budget", use_container_width=True):
+            if st.form_submit_button("💾 Save Budget", width="stretch"):
                 st.success(f"✅ Budget saved for {budget_month}")
                 st.balloons()
     
@@ -1332,7 +1336,7 @@ with tab6:
         avg_income = monthly_avg[monthly_avg['type'] == 'Income']['amount'].mean()
         avg_expense = monthly_avg[monthly_avg['type'] == 'Expense']['amount'].mean()
         
-        forecast_months = pd.date_range(start=datetime.now(), periods=4, freq='M')
+        forecast_months = pd.date_range(start=datetime.now(), periods=4, freq='ME')
         
         forecast_data = []
         for month in forecast_months:
@@ -1345,7 +1349,7 @@ with tab6:
         
         forecast_df = pd.DataFrame(forecast_data)
         
-        st.dataframe(forecast_df, use_container_width=True, hide_index=True)
+        st.dataframe(forecast_df, width="stretch", hide_index=True)
         
         # Forecast chart
         fig = go.Figure()
@@ -1376,7 +1380,7 @@ with tab6:
             legend=dict(bgcolor='rgba(15, 23, 42, 0.8)')
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     else:
         st.info("Need at least 3 months of data for forecasting")
 
@@ -1401,9 +1405,9 @@ try:
                     'total_expense': summary['expense_total'] if st.session_state.transactions else 0
                 }
             )
-        except:
+        except Exception:
             pass
-except:
+except Exception:
     pass
 
 # ============================================================================

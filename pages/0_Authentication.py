@@ -19,14 +19,15 @@ st.markdown("""
         font-family: 'Poppins', sans-serif;
     }
     
-    .auth-container {
+    /* the card style is applied to the real forms (an HTML wrapper cannot contain Streamlit widgets) */
+    div[data-testid="stForm"] {
         background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 76, 58, 0.9) 100%);
-        padding: 50px 40px;
+        padding: 30px 30px;
         border-radius: 20px;
         border: 2px solid rgba(34, 197, 94, 0.3);
         backdrop-filter: blur(10px);
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-        margin-top: 50px;
+        margin-top: 10px;
     }
     
     .auth-title {
@@ -190,7 +191,6 @@ with col2:
     
     # ========== LOGIN TAB ==========
     with tab1:
-        st.markdown('<div class="auth-container">', unsafe_allow_html=True)
         
         with st.form("login_form", clear_on_submit=True):
             email = st.text_input(
@@ -207,9 +207,9 @@ with col2:
             
             col_login1, col_login2 = st.columns(2)
             with col_login1:
-                submit_login = st.form_submit_button("🔓 Login", use_container_width=True)
+                submit_login = st.form_submit_button("🔓 Login", width="stretch")
             with col_login2:
-                if st.form_submit_button("🏠 Back to Home", use_container_width=True):
+                if st.form_submit_button("🏠 Back to Home", width="stretch"):
                     st.switch_page("Home.py")
             
             if submit_login:
@@ -222,18 +222,16 @@ with col2:
                         st.session_state.authenticated = True
                         st.session_state.user_id = user_id
                         st.session_state.user_name = user_info['name']
-                        st.session_state.user_email = email
+                        st.session_state.user_email = user_info['email']
                         st.success(f"✅ {message}")
                         time.sleep(1)
                         st.switch_page("Home.py")
                     else:
                         st.error(f"❌ {message}")
         
-        st.markdown('</div>', unsafe_allow_html=True)
     
     # ========== REGISTER TAB ==========
     with tab2:
-        st.markdown('<div class="auth-container">', unsafe_allow_html=True)
         
         with st.form("register_form", clear_on_submit=True):
             name = st.text_input(
@@ -274,9 +272,9 @@ with col2:
             
             col_reg1, col_reg2 = st.columns(2)
             with col_reg1:
-                submit_register = st.form_submit_button("✅ Register", use_container_width=True)
+                submit_register = st.form_submit_button("✅ Register", width="stretch")
             with col_reg2:
-                if st.form_submit_button("🏠 Back to Home", use_container_width=True):
+                if st.form_submit_button("🏠 Back to Home", width="stretch"):
                     st.switch_page("Home.py")
             
             if submit_register:
@@ -291,52 +289,64 @@ with col2:
                     else:
                         st.error(f"❌ {message}")
         
-        st.markdown('</div>', unsafe_allow_html=True)
     
     # ========== PASSWORD RESET TAB ==========
     with tab3:
-        st.markdown('<div class="auth-container">', unsafe_allow_html=True)
         
         st.markdown("""
         <div style="background: rgba(34, 197, 94, 0.1); padding: 15px; border-radius: 10px; 
                     border-left: 4px solid #22c55e; margin-bottom: 20px; color: #cbd5e1;">
-            <strong>Note:</strong> Password reset links would be sent to your email in production. 
-            For now, enter your email to generate a reset token.
+            <strong>Step 1:</strong> enter your email and we will send you a one-time reset code.<br>
+            <strong>Step 2:</strong> enter the code from the email together with a new password.
         </div>
         """, unsafe_allow_html=True)
-        
-        with st.form("reset_form"):
+
+        # ---- Step 1: request a reset code (code is e-mailed, never shown on screen) ----
+        with st.form("reset_form", clear_on_submit=False):
             reset_email = st.text_input(
                 "📧 Enter Your Email",
                 placeholder="your@email.com",
                 key="reset_email"
             )
-            
+
             col_reset1, col_reset2 = st.columns(2)
             with col_reset1:
-                submit_reset = st.form_submit_button("📧 Send Reset Link", use_container_width=True)
+                submit_reset = st.form_submit_button("📧 Send Reset Code", width="stretch")
             with col_reset2:
-                if st.form_submit_button("🏠 Back to Home", use_container_width=True):
+                if st.form_submit_button("🏠 Back to Home", width="stretch"):
                     st.switch_page("Home.py")
-            
+
             if submit_reset:
                 if not reset_email:
                     st.error("❌ Please enter your email")
                 else:
-                    success, token = auth.generate_password_reset_token(reset_email)
-                    if success:
-                        st.success("✅ Reset token generated!")
-                        st.code(token, language="text")
-                        st.info("""
-                        **In production:**
-                        - This token would be sent via email
-                        - Token expires in 1 hour
-                        - Use it to reset your password
-                        """)
+                    ok, message = auth.request_password_reset(reset_email)
+                    if ok:
+                        # Same message whether or not the address is registered.
+                        st.success(f"✅ {message}")
                     else:
-                        st.error(f"❌ {token}")
-        
-        st.markdown('</div>', unsafe_allow_html=True)
+                        st.error(f"❌ {message}")
+
+        # ---- Step 2: redeem the code ----
+        st.markdown("#### 🔑 I have a reset code")
+        with st.form("reset_redeem_form", clear_on_submit=True):
+            redeem_email = st.text_input("📧 Email", placeholder="your@email.com", key="redeem_email")
+            redeem_token = st.text_input("🔢 Reset code", type="password",
+                                         placeholder="Paste the code from the email", key="redeem_token")
+            new_pw = st.text_input("🔐 New password", type="password", key="redeem_new_pw")
+            new_pw2 = st.text_input("🔐 Confirm new password", type="password", key="redeem_new_pw2")
+            submit_redeem = st.form_submit_button("✅ Reset Password", width="stretch")
+
+            if submit_redeem:
+                if not (redeem_email and redeem_token and new_pw):
+                    st.error("❌ Please fill in all fields")
+                else:
+                    ok, message = auth.reset_password(redeem_email, redeem_token, new_pw, new_pw2)
+                    if ok:
+                        st.success(f"✅ {message}")
+                    else:
+                        st.error(f"❌ {message}")
+
     
     # Footer
     st.markdown("""

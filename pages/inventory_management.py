@@ -11,6 +11,13 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# --- audit C5: authentication required for this page ---
+from utils.auth_guard import require_login
+require_login()
+
+from utils.ui_notices import demo_not_saved_notice
+demo_not_saved_notice()
+
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
@@ -284,10 +291,10 @@ def show_add_update():
         
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("💾 Add Item", type="primary", use_container_width=True):
-                st.success("✅ Item added successfully!")
+            if st.button("💾 Add Item", type="primary", width="stretch"):
+                st.success("✅ Form submitted (demo mode - nothing was saved).")
         with col2:
-            if st.button("🔄 Reset", use_container_width=True):
+            if st.button("🔄 Reset", width="stretch"):
                 st.rerun()
     
     elif operation == "Update Item":
@@ -308,8 +315,8 @@ def show_add_update():
             st.selectbox("Adjustment Type", ["Purchase", "Sales", "Damage", "Transfer", "Correction"])
             st.text_area("Reason for Adjustment *", placeholder="Explain why...")
         
-        if st.button("💾 Update Inventory", type="primary", use_container_width=True):
-            st.success(f"✅ {item} updated successfully!")
+        if st.button("💾 Update Inventory", type="primary", width="stretch"):
+            st.success(f"✅ {item}: form submitted (demo mode - nothing was saved).")
     
     else:
         st.markdown("#### Stock Movements")
@@ -323,7 +330,7 @@ def show_add_update():
             'Reason': ['New stock', 'Order #234', 'Stock replenish']
         })
         
-        st.dataframe(movements, use_container_width=True, hide_index=True)
+        st.dataframe(movements, width="stretch", hide_index=True)
 
 def show_analytics():
     st.markdown("### 📊 Inventory Analytics")
@@ -355,7 +362,7 @@ def show_analytics():
             marker=dict(colors=['#22c55e', '#06b6d4', '#f59e0b', '#ef4444', '#8b5cf6'])
         )])
         fig.update_layout(height=400, showlegend=True)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("##### Turnover Trend")
@@ -368,7 +375,7 @@ def show_analytics():
             fill='tozeroy'
         ))
         fig.update_layout(height=400, xaxis_title="Month", yaxis_title="Turnover Rate")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 def show_alerts():
     st.markdown("### ⚠️ Inventory Alerts")
@@ -405,7 +412,7 @@ def show_alerts():
                 st.markdown(f"**Required:** {alert['required']}")
             with col3:
                 if st.button("📝 Create PO", key=f"po_{alert['item']}"):
-                    st.success("Purchase order created!")
+                    st.success("Purchase order form submitted (demo mode - nothing was saved).")
 
 def show_settings():
     st.markdown("### ⚙️ Settings")
@@ -437,8 +444,8 @@ def show_settings():
         st.text_input("Notification Email", value="inventory@farm.com")
         st.text_input("SMS Number", placeholder="+91 98765 43210")
     
-    if st.button("💾 Save Settings", type="primary", use_container_width=True):
-        st.success("✅ Settings saved!")
+    if st.button("💾 Save Settings", type="primary", width="stretch"):
+        st.success("✅ Settings form submitted (demo mode - nothing was saved).")
 
 if __name__ == "__main__":
     show_inventory()

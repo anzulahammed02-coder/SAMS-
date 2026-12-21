@@ -4,6 +4,8 @@
 # =============================================================================
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7
+from utils.config import db_path as _cfg_db_path  # audit M5: project-anchored DB path
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
@@ -53,7 +55,7 @@ if not st.session_state.get('authenticated', False):
 # DATABASE FUNCTIONS
 # ============================================================================
 
-DB_PATH = "smart_agriculture.db"
+DB_PATH = _cfg_db_path("main")
 
 def get_db_connection():
     """Get database connection"""
@@ -147,7 +149,7 @@ def get_user_actions(user_id):
             LIMIT 20
         ''', (user_id,))
         return [dict(row) for row in cursor.fetchall()]
-    except:
+    except Exception:
         return []
     finally:
         conn.close()
@@ -168,7 +170,7 @@ try:
         'yield_optimization',
         {'page': 'Yield Optimization System'}
     )
-except:
+except Exception:
     logger = None
 
 # ============================================================================
@@ -384,7 +386,7 @@ with st.sidebar:
     st.markdown(f"### 👤 {st.session_state.get('user_name', 'User')}")
     st.caption(f"Role: {st.session_state.get('user_role', 'Farmer').capitalize()}")
     
-    if st.button("🚪 Logout", use_container_width=True):
+    if st.button("🚪 Logout", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -434,7 +436,7 @@ with st.sidebar:
     st.metric("Optimization Score", "84/100")
     
     st.markdown("---")
-    if st.button("🏠 Home", use_container_width=True):
+    if st.button("🏠 Home", width="stretch"):
         st.switch_page("Home.py")
 
 # ============================================================================
@@ -638,7 +640,7 @@ with tab1:
                     plot_bgcolor='rgba(0,0,0,0)',
                     font=dict(color='#f0fdf4')
                 )
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
             
             col1, col2, col3 = st.columns(3)
             with col1:
@@ -678,7 +680,7 @@ with tab1:
         'ROI': [o['roi'] for o in opportunities],
         'Timeframe': [o['timeframe'] for o in opportunities]
     })
-    st.dataframe(summary_df, use_container_width=True, hide_index=True)
+    st.dataframe(summary_df, width="stretch", hide_index=True)
     
     col1, col2, col3 = st.columns(3)
     with col1:
@@ -705,7 +707,7 @@ with tab1:
             }
             for act in user_actions
         ])
-        st.dataframe(actions_df, use_container_width=True, hide_index=True)
+        st.dataframe(actions_df, width="stretch", hide_index=True)
     else:
         st.info("No actions saved yet. Start by clicking 'Implement Now' on any opportunity above!")
 
@@ -756,7 +758,7 @@ with tab2:
         ))
         
         fig.update_layout(**create_chart_layout("", "Year", "Yield (kg/acre)"))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("#### 🎯 Yield Distribution by Field")
@@ -780,7 +782,7 @@ with tab2:
             annotation_position="right"
         )
         fig.update_layout(**create_chart_layout("", "", "Yield (kg/acre)"))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     st.markdown("---")
     st.markdown("#### 🔍 Yield Gap Analysis")
@@ -793,7 +795,7 @@ with tab2:
         'Gap to Top 10%': [680, 480, 550, 440, 516],
         'Your Percentile': ['75th', '80th', '78th', '72nd', '71st']
     })
-    st.dataframe(gap_data, use_container_width=True, hide_index=True)
+    st.dataframe(gap_data, width="stretch", hide_index=True)
     
     col1, col2 = st.columns(2)
     
@@ -810,7 +812,7 @@ with tab2:
                 marker_color=color
             ))
         fig.update_layout(**create_chart_layout("", "", "Yield (kg/acre)", 350))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("#### 🌍 Comparison with Region")
@@ -827,7 +829,7 @@ with tab2:
             textfont=dict(size=14, color='#f0fdf4')
         )])
         fig.update_layout(**create_chart_layout("", "", "Yield (kg/acre)", 350))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 # ============================================================================
 # TAB 3: FACTOR ANALYSIS - COMPLETE
@@ -868,7 +870,7 @@ with tab3:
             textfont=dict(size=14, color='#f0fdf4')
         )])
         fig.update_layout(**create_chart_layout("Impact on Yield (%)", "Contribution to Yield Variation (%)", ""))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("#### 🎯 Your Performance vs Potential")
@@ -916,7 +918,7 @@ with tab3:
             font=dict(color='#f0fdf4'),
             legend=dict(bgcolor='rgba(30, 41, 59, 0.9)')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     st.markdown("---")
     st.markdown("#### 📋 Detailed Factor Breakdown")
@@ -1099,7 +1101,7 @@ with tab4:
         'Risk': ['Low', 'Low-Medium', 'Medium', 'Medium-High', 'Custom'],
         'Timeframe': ['1 month', '2 months', '3 months', '4 months', 'Varies']
     })
-    st.dataframe(scenarios_df, use_container_width=True, hide_index=True)
+    st.dataframe(scenarios_df, width="stretch", hide_index=True)
     
     # Scenario comparison chart
     scenarios = ['Current', 'Conservative', 'Balanced', 'Aggressive', 'Maximum']
@@ -1118,7 +1120,7 @@ with tab4:
         name='Yield vs Investment'
     ))
     fig.update_layout(**create_chart_layout("Scenario Comparison: Yield vs Investment", "Investment (₹)", "Expected Yield (kg/acre)"))
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     st.markdown("---")
     st.markdown("#### 🔬 Sensitivity Analysis")
@@ -1149,7 +1151,7 @@ with tab4:
             marker=dict(size=10)
         ))
         fig.update_layout(**create_chart_layout("", "Weather Condition", "Expected Yield (kg/acre)", 350))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("**Monte Carlo Simulation (1000 runs)**")
@@ -1183,7 +1185,7 @@ with tab4:
             xaxis=dict(gridcolor='rgba(255,255,255,0.1)'),
             yaxis=dict(gridcolor='rgba(255,255,255,0.1)')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 # ============================================================================
 # TAB 5: BENCHMARKS - COMPLETE
@@ -1265,7 +1267,7 @@ with tab5:
             '🟡 Good'
         ]
     })
-    st.dataframe(benchmark_data, use_container_width=True, hide_index=True)
+    st.dataframe(benchmark_data, width="stretch", hide_index=True)
     
     st.markdown("---")
     st.markdown("#### 🌟 Best Practices from Top Performers")
@@ -1304,7 +1306,7 @@ with tab5:
             textfont=dict(size=14, color='#f0fdf4')
         )])
         fig.update_layout(**create_chart_layout("Yield Impact of Best Practices", "", "Yield Increase (%)", 350))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     st.markdown("---")
     st.markdown("#### 💡 Success Stories")
@@ -1364,9 +1366,9 @@ with tab5:
         'Level': ['Intermediate', 'Beginner', 'Advanced', 'Intermediate', 'Beginner'],
         'Rating': ['⭐⭐⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐⭐⭐⭐']
     })
-    st.dataframe(resources, use_container_width=True, hide_index=True)
+    st.dataframe(resources, width="stretch", hide_index=True)
     
-    if st.button("📥 Download Complete Optimization Guide", use_container_width=True):
+    if st.button("📥 Download Complete Optimization Guide", width="stretch"):
         st.success("✅ Complete optimization guide downloaded! Check your downloads folder.")
         if logger:
             logger.log_activity(
@@ -1385,6 +1387,6 @@ st.markdown(f"""
 <div style='text-align: center; padding: 1.5rem; background: rgba(30, 41, 59, 0.6); border-radius: 16px;'>
     <p style="color: #f0fdf4 !important;"><strong>🎯 Yield Optimization System</strong></p>
     <p style="color: #94a3b8 !important;">Last updated: {datetime.now().strftime('%B %d, %Y at %I:%M %p')}</p>
-    <p style="color: #94a3b8 !important;">👤 {st.session_state.get('user_name', 'User')} | 🌾 Optimizing agricultural productivity</p>
+    <p style="color: #94a3b8 !important;">👤 {_esc(st.session_state.get('user_name', 'User'))} | 🌾 Optimizing agricultural productivity</p>
 </div>
 """, unsafe_allow_html=True)

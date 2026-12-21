@@ -52,7 +52,7 @@ try:
         except Exception as e:
             print(f"Logging skipped: {e}")
             logger = None
-except:
+except Exception:
     logger = None
 
 # Initialize i18n
@@ -70,7 +70,7 @@ try:
     user_id = st.session_state.get('user_id')
     if user_id:
         logger.log_activity(user_id, 'page_view', 'weather_dashboard')
-except:
+except Exception:
     logger = None
 from utils.weather_api import (
     WeatherService, WeatherAlertSystem, get_weather_icon,
@@ -489,7 +489,7 @@ with st.sidebar:
         custom_city = st.text_input("City Name", placeholder="Enter city name...")
         custom_country = st.text_input("Country Code", placeholder="e.g., US, IN, UK", max_chars=2)
         
-        if st.button("Search", use_container_width=True):
+        if st.button("Search", width="stretch"):
             if custom_city:
                 st.session_state.selected_city = custom_city
                 if custom_country:
@@ -506,10 +506,10 @@ with st.sidebar:
     
     # Quick actions
     st.markdown("## 🔄 Quick Actions")
-    if st.button("🔄 Refresh Data", use_container_width=True):
+    if st.button("🔄 Refresh Data", width="stretch"):
         st.rerun()
     
-    if st.button("📊 Export Report", use_container_width=True):
+    if st.button("📊 Export Report", width="stretch"):
         st.info("Export feature coming soon!")
 
 # ============================================================================
@@ -523,6 +523,10 @@ st.markdown(f'<div class="weather-subtitle">Real-time data for {selected_city}, 
 country_code = COUNTRY_CODES.get(selected_country, selected_country[:2].upper())
 current_weather = st.session_state.weather_service.get_current_weather(selected_city, country_code)
 forecast_data = st.session_state.weather_service.get_forecast(selected_city, country_code, days=forecast_days)
+
+if getattr(st.session_state.weather_service, "data_source", "simulated") != "live":
+    st.info("📡 **Demo data** - these weather values are simulated, not real measurements. "
+            "Set the OPENWEATHER_API_KEY environment variable to show live weather.")
 
 # Last update time
 st.markdown(f"<div class='update-time'>🕐 Last updated: {current_weather['timestamp'].strftime('%B %d, %Y at %I:%M %p')}</div>", unsafe_allow_html=True)
@@ -848,7 +852,7 @@ if forecast_data:
         margin=dict(l=60, r=60, t=80, b=60)
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     # ========================================================================
     # RAIN PROBABILITY CHART
@@ -904,7 +908,7 @@ if forecast_data:
         margin=dict(l=60, r=60, t=80, b=60)
     )
     
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width="stretch")
     
     # ========================================================================
     # WEEKLY SUMMARY

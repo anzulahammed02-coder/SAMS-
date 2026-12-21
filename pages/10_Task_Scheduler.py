@@ -18,6 +18,13 @@ st.set_page_config(
     layout="wide"
 )
 
+# --- audit C5: authentication required for this page ---
+from utils.auth_guard import require_login
+require_login()
+
+from utils.ui_notices import session_only_notice
+session_only_notice()
+
 # Enhanced Custom CSS
 st.markdown("""
     <style>
@@ -304,7 +311,7 @@ with tab1:
                     """, unsafe_allow_html=True)
                 
                 with col2:
-                    if st.button(f"✅ Complete", key=f"complete_{task['id']}", use_container_width=True):
+                    if st.button(f"✅ Complete", key=f"complete_{task['id']}", width="stretch"):
                         task['status'] = 'Completed'
                         task['completed_at'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
                         st.success("✅ Task completed!")
@@ -417,9 +424,9 @@ with tab2:
         
         col1, col2 = st.columns([1, 3])
         with col1:
-            submitted = st.form_submit_button("💾 Save Task", use_container_width=True)
+            submitted = st.form_submit_button("💾 Save Task", width="stretch")
         with col2:
-            st.form_submit_button("🔄 Reset", use_container_width=True)
+            st.form_submit_button("🔄 Reset", width="stretch")
         
         if submitted and task_title:
             new_task = {
@@ -471,7 +478,7 @@ with tab3:
         recur_desc = st.text_area("Description", key="recur_desc", placeholder="Task details...")
         recur_priority = st.select_slider("Priority", options=["Low", "Medium", "High"], value="Medium")
         
-        if st.form_submit_button("➕ Generate Recurring Tasks", use_container_width=True):
+        if st.form_submit_button("➕ Generate Recurring Tasks", width="stretch"):
             if recur_title:
                 freq_map = {
                     "Daily": 1, "Every 2 Days": 2, "Every 3 Days": 3,
@@ -545,7 +552,7 @@ with tab3:
     cols = st.columns(3)
     for idx, (name, details) in enumerate(templates.items()):
         with cols[idx % 3]:
-            if st.button(name, key=f"template_{idx}", use_container_width=True):
+            if st.button(name, key=f"template_{idx}", width="stretch"):
                 new_task = {
                     'id': len(st.session_state.tasks) + 1,
                     'title': name,
@@ -621,7 +628,7 @@ with tab4:
                 color_discrete_map={'High': '#F44336', 'Medium': '#FF9800', 'Low': '#4CAF50'}
             )
             fig.update_layout(height=400)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         else:
             st.info("📭 No tasks found in the selected date range")
     else:
@@ -663,7 +670,7 @@ with tab5:
             )
             fig.update_traces(textposition='inside', textinfo='percent+label')
             fig.update_layout(showlegend=True, height=400)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         
         with col2:
             st.markdown("### 🎯 Tasks by Priority")
@@ -677,7 +684,7 @@ with tab5:
                 color_discrete_map=colors
             )
             fig.update_layout(showlegend=False, height=400)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         
         st.markdown("---")
         st.markdown("### 📋 All Tasks Management")
@@ -700,7 +707,7 @@ with tab5:
         
         st.dataframe(
             display_df[['title', 'category', 'priority', 'due_date', 'time', 'status', 'assignee']],
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
         
@@ -712,10 +719,10 @@ with tab5:
                 csv,
                 f"tasks_{datetime.now().strftime('%Y%m%d')}.csv",
                 "text/csv",
-                use_container_width=True
+                width="stretch"
             )
         with col2:
-            if st.button("🗑️ Clear Completed", use_container_width=True):
+            if st.button("🗑️ Clear Completed", width="stretch"):
                 st.session_state.tasks = [t for t in st.session_state.tasks if t['status'] != 'Completed']
                 st.success("✅ Completed tasks cleared!")
                 st.rerun()

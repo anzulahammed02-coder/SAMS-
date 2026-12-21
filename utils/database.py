@@ -5,18 +5,21 @@ Handles all database operations, models, and data persistence
 
 import sqlite3
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import hashlib
 import uuid
 from typing import List, Dict, Any, Optional
 import pandas as pd
 
+from utils.config import db_path as _cfg_db_path
+
 class DatabaseManager:
     """Main database manager class"""
     
-    def __init__(self, db_path: str = "smart_agriculture.db"):
-        self.db_path = db_path
+    def __init__(self, db_path: str = None):
+        self.db_path = str(db_path) if db_path else _cfg_db_path("main")   # audit M5
+        Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         self.init_database()
     
     def get_connection(self):
@@ -31,28 +34,14 @@ class DatabaseManager:
         cursor = conn.cursor()
         
         try:
-            # Users table
-            cursor.execute('''
-                CREATE TABLE IF NOT EXISTS users (
-                    id TEXT PRIMARY KEY,
-                    username TEXT UNIQUE NOT NULL,
-                    email TEXT UNIQUE NOT NULL,
-                    password_hash TEXT NOT NULL,
-                    full_name TEXT,
-                    phone TEXT,
-                    farm_name TEXT,
-                    farm_size REAL,
-                    location TEXT,
-                    country TEXT,
-                    role TEXT DEFAULT 'farmer',
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    is_active BOOLEAN DEFAULT 1,
-                    last_login TIMESTAMP,
-                    preferences TEXT
-                )
-            ''')
-            
+            # Users table: NOT created here any more (audit M4).  The canonical `users` table
+            # (user_id, email, role ...) is owned by utils.auth_enhanced.UserAuthManager; creating a
+            # second, incompatible schema in the same file is what used to destroy user accounts.
+            # The legacy user helpers below (create_user/authenticate_user/get_user/update_user)
+            # target the old schema, are not used by any page and are DEPRECATED.
+            from utils.auth_enhanced import UserAuthManager
+            UserAuthManager(self.db_path)
+
             # Sensor Data table
             cursor.execute('''
                 CREATE TABLE IF NOT EXISTS sensor_data (
@@ -152,7 +141,7 @@ class DatabaseManager:
             
             # Activity Logs table (for Admin Dashboard tracking)
             cursor.execute('''
-                CREATE TABLE IF NOT EXISTS activity_logs (
+                CREATE TABLE IF NOT EXISTS db_activity_logs (
                     id TEXT PRIMARY KEY,
                     user_id TEXT NOT NULL,
                     action TEXT NOT NULL,
@@ -253,7 +242,7 @@ class DatabaseManager:
             salt, hashed = hash_value.split('$')
             new_hash = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)
             return new_hash.hex() == hashed
-        except:
+        except Exception:
             return False
     
     def create_user(self, username: str, email: str, password: str, full_name: str = "", **kwargs) -> bool:
@@ -598,7 +587,7 @@ class DatabaseManager:
             log_id = str(uuid.uuid4())
             
             cursor.execute('''
-                INSERT INTO activity_logs 
+                INSERT INTO db_activity_logs 
                 (id, user_id, action, entity_type, entity_id, details, status)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             ''', (
@@ -607,7 +596,7 @@ class DatabaseManager:
             
             conn.commit()
             return True
-        except:
+        except Exception:
             return False
         finally:
             conn.close()
@@ -622,13 +611,13 @@ class DatabaseManager:
             
             if user_id:
                 cursor.execute('''
-                    SELECT * FROM activity_logs 
+                    SELECT * FROM db_activity_logs 
                     WHERE user_id = ? AND timestamp >= ?
                     ORDER BY timestamp DESC
                 ''', (user_id, cutoff_date))
             else:
                 cursor.execute('''
-                    SELECT * FROM activity_logs 
+                    SELECT * FROM db_activity_logs 
                     WHERE timestamp >= ?
                     ORDER BY timestamp DESC
                 ''', (cutoff_date,))
@@ -660,7 +649,7 @@ class DatabaseManager:
             total_sensors = cursor.fetchone()['count']
             
             # Recent activity
-            cursor.execute('SELECT COUNT(*) as count FROM activity_logs WHERE user_id = ? AND timestamp >= ?',
+            cursor.execute('SELECT COUNT(*) as count FROM db_activity_logs WHERE user_id = ? AND timestamp >= ?',
                           (user_id, datetime.now() - timedelta(days=1)))
             recent_activity = cursor.fetchone()['count']
             
@@ -684,7 +673,7 @@ class DatabaseManager:
             total_users = cursor.fetchone()['count']
             
             # Active users (logged in last 7 days)
-            cutoff = datetime.now() - timedelta(days=7)
+            cutoff = (datetime.now(timezone.utc) - timedelta(days=7)).strftime('%Y-%m-%d %H:%M:%S')  # UTC, same clock as CURRENT_TIMESTAMP (audit H8)
             cursor.execute('SELECT COUNT(*) as count FROM users WHERE last_login >= ?', (cutoff,))
             active_users = cursor.fetchone()['count']
             
@@ -710,5 +699,12 @@ class DatabaseManager:
         finally:
             conn.close()
 
-# Initialize database manager
-db = DatabaseManager()
+_db_instance = None
+
+
+def get_db():
+    """Lazily create the shared DatabaseManager (importing this module no longer touches the database)."""
+    global _db_instance
+    if _db_instance is None:
+        _db_instance = DatabaseManager()
+    return _db_instance

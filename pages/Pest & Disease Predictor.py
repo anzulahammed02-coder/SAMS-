@@ -2,6 +2,7 @@
 # COMPLETE PEST & DISEASE PREDICTOR WITH AUTHENTICATION & TRANSLATION
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
@@ -30,7 +31,7 @@ def require_login():
     """Redirect if not authenticated"""
     if not st.session_state.get('authenticated', False):
         st.error("❌ Please login to access this page")
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -46,9 +47,9 @@ try:
     # Load page-specific translations if available
     try:
         translator.load_page_translations('pest_disease_predictor')
-    except:
+    except Exception:
         pass
-except:
+except Exception:
     def t(key):
         return key
 
@@ -165,18 +166,18 @@ with st.sidebar:
          margin-bottom: 20px; border: 1px solid rgba(239, 68, 68, 0.3);">
         <div style="font-size: 2rem; text-align: center; margin-bottom: 10px;">👤</div>
         <div style="text-align: center;">
-            <div style="font-weight: 700; color: #fca5a5; font-size: 1.1rem;">{user_name}</div>
-            <div style="color: #cbd5e1; font-size: 0.85rem;">📧 {user_email}</div>
+            <div style="font-weight: 700; color: #fca5a5; font-size: 1.1rem;">{_esc(user_name)}</div>
+            <div style="color: #cbd5e1; font-size: 0.85rem;">📧 {_esc(user_email)}</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
     
     st.markdown("### 🧭 " + t('navigation'))
     
-    if st.button("🏠 " + t('home'), use_container_width=True):
+    if st.button("🏠 " + t('home'), width="stretch"):
         st.switch_page("Home.py")
     
-    if st.button("🚁 Drone Footage", use_container_width=True):
+    if st.button("🚁 Drone Footage", width="stretch"):
         st.switch_page("pages/drone_footage_display.py")
     
     st.divider()
@@ -209,7 +210,7 @@ with st.sidebar:
     
     st.divider()
     
-    if st.button("🚪 " + t('logout'), use_container_width=True, type="primary"):
+    if st.button("🚪 " + t('logout'), width="stretch", type="primary"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -378,7 +379,7 @@ with tab1:
                     }
                 ))
                 fig.update_layout(height=200, margin=dict(l=10, r=10, t=50, b=10))
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
                 
                 st.info(f"**🕐 Detected:**  \n{alert['detected']}")
                 st.error(f"**📍 Field:**  \n{alert['field']}")
@@ -435,7 +436,7 @@ with tab2:
             colorbar=dict(title="Risk %")
         ))
         fig.update_layout(title="Pest Risk by Field (%)", height=350)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("#### 📊 Overall Risk Score")
@@ -462,7 +463,7 @@ with tab2:
             }
         ))
         fig.update_layout(height=300)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         st.metric("Trend", "Increasing", "↑ +7 points")
     
@@ -476,7 +477,7 @@ with tab2:
         'Status': ['🟡 Monitor', '🟢 Low', '🟢 Low', '🟡 Monitor', '🟢 Low']
     })
     
-    st.dataframe(diseases, use_container_width=True, hide_index=True)
+    st.dataframe(diseases, width="stretch", hide_index=True)
 
 # ============================================================================
 # TAB 3: PREDICTIONS
@@ -521,7 +522,7 @@ with tab3:
             yaxis_title="Risk Level (%)",
             height=350
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("#### 🦠 Disease Risk Forecast")
@@ -555,7 +556,7 @@ with tab3:
             yaxis_title="Risk Level (%)",
             height=350
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     st.markdown("#### 📅 Daily Predictions")
     
@@ -567,7 +568,7 @@ with tab3:
         'Confidence': ['92%', '89%', '87%', '85%', '88%', '90%', '91%']
     })
     
-    st.dataframe(predictions_df, use_container_width=True, hide_index=True)
+    st.dataframe(predictions_df, width="stretch", hide_index=True)
 
 # ============================================================================
 # TAB 4: AI DETECTION
@@ -588,9 +589,9 @@ with tab4:
         )
         
         if uploaded_file:
-            st.image(uploaded_file, caption="Uploaded Image", use_container_width=True)
+            st.image(uploaded_file, caption="Uploaded Image", width="stretch")
             
-            if st.button("🔍 Analyze Image", type="primary", use_container_width=True):
+            if st.button("🔍 Analyze Image", type="primary", width="stretch"):
                 with st.spinner("AI analyzing image..."):
                     import time
                     time.sleep(2)
@@ -625,7 +626,7 @@ with tab4:
             'Status': ['🟡 Active', '🟡 Active', '🟢 Resolved', '✅ Healthy', '🟢 Resolved']
         })
         
-        st.dataframe(recent_detections, use_container_width=True, hide_index=True)
+        st.dataframe(recent_detections, width="stretch", hide_index=True)
         
         st.markdown("#### 📈 Detection Statistics")
         
@@ -642,7 +643,7 @@ with tab4:
 with tab5:
     st.markdown("### 📈 Historical Trends & Patterns")
     
-    months = pd.date_range(end=datetime.now(), periods=12, freq='M')
+    months = pd.date_range(end=datetime.now(), periods=12, freq='ME')
     
     col1, col2 = st.columns(2)
     
@@ -672,7 +673,7 @@ with tab5:
             yaxis_title="Activity Level",
             height=350
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("#### 🦠 Disease Incidence")
@@ -698,7 +699,7 @@ with tab5:
             yaxis_title="Incidence Level",
             height=350
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 # ============================================================================
 # TAB 6: TREATMENT GUIDE

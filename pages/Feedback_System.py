@@ -2,6 +2,7 @@
 # ENHANCED FEEDBACK SYSTEM WITH LIVE DATA
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 import pandas as pd
 from datetime import datetime, timedelta
 import os
@@ -27,7 +28,7 @@ def require_login():
     """Redirect if not authenticated"""
     if not st.session_state.get('authenticated', False):
         st.error("❌ Please login first")
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -41,7 +42,7 @@ try:
     from utils.database import DatabaseManager
     db = DatabaseManager()
     HAS_DATABASE = True
-except:
+except Exception:
     HAS_DATABASE = False
     db = None
 
@@ -50,7 +51,7 @@ try:
     translator = get_translator()
     translator.load_page_translations('feedback')
     def t(key): return translator.t(key)
-except:
+except Exception:
     def t(key): return key
 
 # ============================================================================
@@ -281,7 +282,7 @@ def get_user_feedback(user_id):
             feedbacks = [dict(row) for row in cursor.fetchall()]
             conn.close()
             return feedbacks
-        except:
+        except Exception:
             pass
     
     # Fallback
@@ -307,7 +308,7 @@ def get_all_feedback():
             feedbacks = [dict(row) for row in cursor.fetchall()]
             conn.close()
             return feedbacks
-        except:
+        except Exception:
             pass
     
     # Fallback
@@ -359,7 +360,7 @@ def update_feedback_status(feedback_id, new_status):
             conn.commit()
             conn.close()
             return True
-        except:
+        except Exception:
             return False
     else:
         # Fallback
@@ -388,15 +389,15 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #4ade80; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #94a3b8; font-size: 0.9rem;">📧 {user_email} • 🎭 {user_role.capitalize()}</div>
+                <div style="font-weight: 700; color: #4ade80; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #94a3b8; font-size: 0.9rem;">📧 {_esc(user_email)} • 🎭 {user_role.capitalize()}</div>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
 with col2:
-    if st.button("🚪 Logout", use_container_width=True):
+    if st.button("🚪 Logout", width="stretch"):
         for key in ['authenticated', 'user_id', 'user_name', 'user_email']:
             if key in st.session_state:
                 del st.session_state[key]
@@ -551,7 +552,7 @@ if is_admin:
                     )
                     
                     if new_status != fb['status']:
-                        if st.button("💾 Update", key=f"update_btn_{fb['feedback_id']}", use_container_width=True):
+                        if st.button("💾 Update", key=f"update_btn_{fb['feedback_id']}", width="stretch"):
                             if update_feedback_status(fb['feedback_id'], new_status):
                                 st.success("✅ Status updated!")
                                 st.rerun()
@@ -654,10 +655,10 @@ else:
             col1, col2 = st.columns(2)
             
             with col1:
-                submitted = st.form_submit_button("✅ Submit Feedback", use_container_width=True, type="primary")
+                submitted = st.form_submit_button("✅ Submit Feedback", width="stretch", type="primary")
             
             with col2:
-                clear = st.form_submit_button("🔄 Clear Form", use_container_width=True)
+                clear = st.form_submit_button("🔄 Clear Form", width="stretch")
             
             if submitted:
                 if not subject or not description:
@@ -731,16 +732,16 @@ else:
                     <div class="feedback-card">
                         <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
                             <div>
-                                <h3 style="margin: 0; color: #4ade80 !important;">{fb['subject']}</h3>
+                                <h3 style="margin: 0; color: #4ade80 !important;">{_esc(fb['subject'])}</h3>
                                 <p style="color: #94a3b8; margin: 0.5rem 0 0 0;">
-                                    📋 {fb['feedback_type']} • 🎯 {fb['module_name']}
+                                    📋 {_esc(fb['feedback_type'])} • 🎯 {_esc(fb['module_name'])}
                                 </p>
                             </div>
                             <div class="status-badge {status_class}">
                                 {fb['status'].upper()}
                             </div>
                         </div>
-                        <p style="color: #e8f5e9; margin: 1rem 0;">{fb['description']}</p>
+                        <p style="color: #e8f5e9; margin: 1rem 0;">{_esc(fb['description'])}</p>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
                             <span style="color: #94a3b8;">⭐ Rating: {fb['rating']}/5</span>
                             <span style="color: #94a3b8;">📅 {fb['created_at']}</span>
@@ -755,7 +756,7 @@ with st.sidebar:
     st.info(f"📊 Your feedback: {len(get_user_feedback(user_id))}")
     
     st.markdown("---")
-    if st.button("🏠 Back to Home", use_container_width=True, type="primary"):
+    if st.button("🏠 Back to Home", width="stretch", type="primary"):
         st.switch_page("Home.py")
     
     st.markdown("---")

@@ -34,7 +34,7 @@ st.set_page_config(
 
 if not st.session_state.get('authenticated', False):
     st.error("❌ Please login first")
-    if st.button("🔓 Login", use_container_width=True):
+    if st.button("🔓 Login", width="stretch"):
         st.switch_page("pages/0_Authentication.py")
     st.stop()
 
@@ -284,9 +284,9 @@ with tab1:
                 st.markdown(f"Vehicle: {delivery['vehicle']}")
                 st.markdown(f"Contact: {delivery['contact']}")
                 
-                if st.button(f"📞 Call Driver", key=f"call_{delivery['id']}", use_container_width=True):
+                if st.button(f"📞 Call Driver", key=f"call_{delivery['id']}", width="stretch"):
                     st.info("Calling driver...")
-                if st.button(f"📍 View on Map", key=f"map_{delivery['id']}", use_container_width=True):
+                if st.button(f"📍 View on Map", key=f"map_{delivery['id']}", width="stretch"):
                     st.info("Opening map view...")
     
     # Map placeholder
@@ -334,7 +334,7 @@ with tab2:
         'Driver': ['Suresh', 'Amit', 'Rajesh', 'Vikram', 'Praveen', 'Manoj']
     })
     
-    st.dataframe(shipments, use_container_width=True, hide_index=True)
+    st.dataframe(shipments, width="stretch", hide_index=True)
     
     # Upcoming deliveries
     st.markdown("---")
@@ -347,7 +347,7 @@ with tab2:
         'Status': ['In Progress', 'In Progress', 'Scheduled', 'Scheduled', 'Scheduled']
     })
     
-    st.dataframe(upcoming, use_container_width=True, hide_index=True)
+    st.dataframe(upcoming, width="stretch", hide_index=True)
 
 # ============================================================================
 # TAB 3: ANALYTICS
@@ -398,7 +398,7 @@ with tab3:
             font=dict(color='#f0fdf4')
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("##### 🎯 Delivery Status Distribution")
@@ -421,7 +421,7 @@ with tab3:
             plot_bgcolor='rgba(15, 23, 42, 0.5)',
             font=dict(color='#f0fdf4')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     # Performance by route
     st.markdown("---")
@@ -436,7 +436,7 @@ with tab3:
         'Rating': ['4.9 ⭐', '4.7 ⭐', '4.5 ⭐']
     })
     
-    st.dataframe(route_performance, use_container_width=True, hide_index=True)
+    st.dataframe(route_performance, width="stretch", hide_index=True)
 
 # ============================================================================
 # TAB 4: SETTINGS
@@ -524,7 +524,7 @@ with tab4:
                 max_chars=2000
             )
         
-        submitted = st.form_submit_button("💾 Save Settings", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("💾 Save Settings", type="primary", width="stretch")
         
         if submitted:
             st.success("✅ Delivery settings saved successfully!")
@@ -559,7 +559,7 @@ except ImportError:
 # ============================================================================
 
 st.divider()
-if st.button("🚪 Logout", use_container_width=True):
+if st.button("🚪 Logout", width="stretch"):
     st.session_state.authenticated = False
     st.session_state.user_id = None
     st.session_state.user_name = None

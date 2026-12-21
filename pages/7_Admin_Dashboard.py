@@ -6,13 +6,18 @@ import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+import html as _html
 import hashlib
 import sqlite3
 import os
 import sys
 
 st.set_page_config(page_title="Admin Dashboard", page_icon="👨‍💼", layout="wide")
+
+# --- audit C4: admin permission comes from the DATABASE (users.role), never from a hard-coded list ---
+from utils.auth_guard import require_admin, get_auth_manager, logout as _guard_logout
+ADMIN = require_admin()          # stops the page unless logged in AND role == "admin"
 
 # Fix imports
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -41,15 +46,15 @@ except Exception as e:
 # DATABASE
 # ============================================================================
 
-DB_PATH = "smart_agriculture.db"
+DB_PATH = None  # resolved below from utils.config (project-anchored, not CWD-relative)
+from utils.config import db_path as _db_path
+DB_PATH = _db_path("main")
 
-try:
-    from utils.auth_enhanced import UserAuthManager
-    auth = UserAuthManager(DB_PATH)
-    HAS_AUTH = True
-except:
-    HAS_AUTH = False
-    auth = None
+auth = get_auth_manager()
+HAS_AUTH = True
+ADMIN_ID = ADMIN["user_id"]
+ADMIN_NAME = ADMIN.get("name") or ADMIN.get("email") or "admin"
+ADMIN_NAME_SAFE = _html.escape(str(ADMIN_NAME))
 
 def get_db():
     """Get database connection"""
@@ -62,150 +67,73 @@ def get_db():
         return None
 
 # ============================================================================
-# SESSION STATE & DEMO CREDENTIALS
+# SESSION STATE
 # ============================================================================
 
-# Initialize session state
-if 'admin_logged_in' not in st.session_state:
-    st.session_state.admin_logged_in = False
-if 'admin_username' not in st.session_state:
-    st.session_state.admin_username = ''
 if 'language' not in st.session_state:
     st.session_state.language = 'en'
 
-# Demo admin credentials (hardcoded for demo purposes)
-DEMO_ADMIN_USERS = {
-    'admin': 'admin123',
-    'superadmin': 'super@2024',
-    'demo': 'demo123'
-}
-
-# ============================================================================
-# AUTHENTICATION FUNCTIONS
-# ============================================================================
-
-def verify_login(username, password):
-    """Verify admin login credentials"""
-    # Check demo credentials (plain text comparison for simplicity)
-    if username in DEMO_ADMIN_USERS:
-        return DEMO_ADMIN_USERS[username] == password
-    
-    # If you want to add hash-based verification later:
-    # password_hash = hashlib.sha256(password.encode()).hexdigest()
-    # return DEMO_ADMIN_USERS.get(username) == password_hash
-    
-    return False
-
 def logout():
-    """Logout admin user"""
-    st.session_state.admin_logged_in = False
-    st.session_state.admin_username = ''
+    """Log the administrator out of the whole session"""
+    _guard_logout()
     st.rerun()
 
 def get_stats():
-    """Get statistics"""
+    """Get statistics (each counter is independent; a missing table yields 0, never a crash)"""
     conn = get_db()
     if not conn:
         return None
-    
-    stats = {}
-    cursor = conn.cursor()
-    
+
+    stats = {'total_users': 0, 'active_users': 0, 'total_feedback': 0,
+             'pending_feedback': 0, 'total_activities': 0, 'system_health': 98}
+    yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')  # UTC (audit H8)
+    queries = {
+        'total_users': ('SELECT COUNT(*) FROM users WHERE deleted_at IS NULL', ()),
+        'active_users': ('SELECT COUNT(*) FROM users WHERE deleted_at IS NULL AND last_login > ?', (yesterday,)),
+        'total_feedback': ('SELECT COUNT(*) FROM user_feedback', ()),
+        'pending_feedback': ("SELECT COUNT(*) FROM user_feedback WHERE status = 'submitted'", ()),
+        'total_activities': ('SELECT COUNT(*) FROM activity_logs', ()),
+    }
     try:
-        cursor.execute('SELECT COUNT(*) as count FROM users')
-        stats['total_users'] = cursor.fetchone()['count']
-        
-        try:
-            yesterday = (datetime.now() - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')
-            cursor.execute('SELECT COUNT(*) as count FROM users WHERE last_login > ?', (yesterday,))
-            stats['active_users'] = cursor.fetchone()['count']
-        except:
-            stats['active_users'] = 0
-        
-        cursor.execute('SELECT COUNT(*) as count FROM user_feedback')
-        stats['total_feedback'] = cursor.fetchone()['count']
-        
-        cursor.execute('SELECT COUNT(*) as count FROM user_feedback WHERE status = "submitted"')
-        stats['pending_feedback'] = cursor.fetchone()['count']
-        
-        cursor.execute('SELECT COUNT(*) as count FROM activity_logs')
-        stats['total_activities'] = cursor.fetchone()['count']
-        
-        stats['system_health'] = 98
-        
-    except Exception as e:
-        st.warning(f"Stats error: {e}")
+        for key, (sql, params) in queries.items():
+            try:
+                stats[key] = conn.execute(sql, params).fetchone()[0]
+            except sqlite3.Error:
+                stats[key] = 0
     finally:
         conn.close()
-    
+
     return stats
 
 def get_all_users():
-    """Get all users"""
-    conn = get_db()
-    if not conn:
-        return []
-    
+    """Get all users (DB-verified admin operation)"""
     try:
-        cursor = conn.cursor()
-        cursor.execute('''
-            SELECT user_id, email, name, created_at, last_login, 
-                   is_active, language_preference
-            FROM users
-            WHERE deleted_at IS NULL
-            ORDER BY created_at DESC
-        ''')
-        users = []
-        for row in cursor.fetchall():
-            users.append({
-                'user_id': row['user_id'],
-                'email': row['email'],
-                'name': row['name'],
-                'created_at': row['created_at'],
-                'last_login': row['last_login'],
-                'is_active': row['is_active'],
-                'role': 'farmer'
-            })
-        return users
+        return auth.admin_list_users(ADMIN_ID)
     except Exception as e:
         st.error(f"Error: {e}")
         return []
-    finally:
-        conn.close()
 
 def delete_user(user_id):
-    """Soft delete user"""
-    conn = get_db()
-    if not conn:
-        return False
-    
+    """Soft delete user (refuses self-delete and the last administrator)"""
     try:
-        cursor = conn.cursor()
-        cursor.execute('UPDATE users SET deleted_at = CURRENT_TIMESTAMP, is_active = 0 WHERE user_id = ?', (user_id,))
-        conn.commit()
-        return True
+        ok, msg = auth.admin_delete_user(ADMIN_ID, user_id)
     except Exception as e:
         st.error(f"Delete error: {e}")
         return False
-    finally:
-        conn.close()
+    if not ok:
+        st.error(msg)
+    return ok
 
 def toggle_user_active(user_id, is_active):
-    """Toggle user active status"""
-    conn = get_db()
-    if not conn:
-        return False
-    
+    """Activate / deactivate a user (refuses self-lockout and the last administrator)"""
     try:
-        cursor = conn.cursor()
-        cursor.execute('UPDATE users SET is_active = ? WHERE user_id = ?', (1 if is_active else 0, user_id))
-        conn.commit()
-        return True
+        ok, msg = auth.admin_set_user_active(ADMIN_ID, user_id, is_active)
     except Exception as e:
         st.error(f"Update error: {e}")
         return False
-    finally:
-        conn.close()
+    if not ok:
+        st.error(msg)
+    return ok
 
 def get_all_feedback():
     """Get all feedback"""
@@ -232,25 +160,13 @@ def get_all_feedback():
         conn.close()
 
 def update_feedback_status(feedback_id, status):
-    """Update feedback status"""
-    conn = get_db()
-    if not conn:
-        return False
-    
+    """Update feedback status (DB-verified admin operation)"""
     try:
-        cursor = conn.cursor()
-        cursor.execute('''
-            UPDATE user_feedback 
-            SET status = ?, updated_at = CURRENT_TIMESTAMP 
-            WHERE feedback_id = ?
-        ''', (status, feedback_id))
-        conn.commit()
-        return True
+        ok, msg = auth.admin_update_feedback_status(ADMIN_ID, feedback_id, status)
+        return ok
     except Exception as e:
         st.error(f"Update error: {e}")
         return False
-    finally:
-        conn.close()
 
 def get_recent_activities(limit=20):
     """Get recent activities"""
@@ -269,7 +185,7 @@ def get_recent_activities(limit=20):
             LIMIT ?
         ''', (limit,))
         return [dict(row) for row in cursor.fetchall()]
-    except:
+    except Exception:
         return []
     finally:
         conn.close()
@@ -295,7 +211,7 @@ def get_user_growth():
             df['cumulative'] = df['count'].cumsum()
             return df
         return pd.DataFrame()
-    except:
+    except Exception:
         return pd.DataFrame()
     finally:
         conn.close()
@@ -600,113 +516,27 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
-# ============================================================================
-# LOGIN PAGE WITH BANNER IMAGE
-# ============================================================================
-
-if not st.session_state.admin_logged_in:
-    st.markdown(f"""
-    <div class="banner-section">
-        <div class="banner-title">🌾 {t('admin_dashboard_title')}</div>
-        <div class="banner-subtitle">{t('admin_dashboard_subtitle')} - {t('secure_access_portal')}</div>
-    </div>
-    """, unsafe_allow_html=True)
-    
-    # Two column layout: Login form on left, Banner image on right
-    col_login, col_banner = st.columns([1, 1], gap="large")
-    
-    with col_login:
-        st.markdown('<div class="login-card">', unsafe_allow_html=True)
-        
-        # Language selector at top
-        render_language_selector()
-        st.markdown("---")
-        
-        st.markdown(f"### 🔐 {t('admin_login_title')}")
-        
-        # Show demo credentials info
-        st.info(f"""
-        🔒 **Demo Credentials:**
-        - Username: `admin` | Password: `admin123`
-        - Username: `demo` | Password: `demo123`
-        - Username: `superadmin` | Password: `super@2024`
-        """)
-        
-        with st.form("login_form"):
-            username = st.text_input(f"👤 {t('username')}", value="admin")
-            password = st.text_input(f"🔑 {t('password')}", type="password", value="admin123")
-            
-            col1, col2 = st.columns(2)
-            with col1:
-                login_btn = st.form_submit_button(f"🚀 {t('login_button')}", use_container_width=True)
-            with col2:
-                clear_btn = st.form_submit_button("🔄 Clear", use_container_width=True)
-            
-            if login_btn:
-                if verify_login(username, password):
-                    st.session_state.admin_logged_in = True
-                    st.session_state.admin_username = username
-                    st.success(f"✅ {t('welcome_admin')}")
-                    st.balloons()
-                    st.rerun()
-                else:
-                    st.error(f"❌ {t('invalid_credentials')}")
-                    st.warning("Please check username and password")
-            
-            if clear_btn:
-                st.rerun()
-        
-        st.markdown('</div>', unsafe_allow_html=True)
-    
-    with col_banner:
-        # Try to load banner image
-        try:
-            import os
-            banner_path = "banner.png"
-            
-            if os.path.exists(banner_path):
-                st.markdown('<div class="banner-image-container">', unsafe_allow_html=True)
-                st.image(banner_path, use_container_width=True)
-                st.markdown('</div>', unsafe_allow_html=True)
-            else:
-                # Fallback: Show decorative content if image not found
-                st.markdown(f"""
-                <div class="login-card" style="height: 500px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                    <div style="text-align: center;">
-                        <div style="font-size: 6rem; margin-bottom: 1rem;">🌾</div>
-                        <h2 style="color: #4ade80 !important; margin-bottom: 0.5rem;">Smart Agriculture</h2>
-                        <p style="color: #cbd5e1 !important; font-size: 1.1rem;">Management System</p>
-                        <div style="margin-top: 2rem;">
-                            <div style="font-size: 2.5rem;">🚜 📊 🌱</div>
-                        </div>
-                        <p style="color: #94a3b8 !important; margin-top: 2rem; font-size: 0.9rem;">
-                            Advanced Analytics & Monitoring Platform
-                        </p>
-                    </div>
-                </div>
-                """, unsafe_allow_html=True)
-                st.info("💡 Place 'banner.png' in the project root directory to display your custom banner image.")
-        except Exception as e:
-            st.error(f"Error loading banner: {e}")
+# (The separate admin login form and its hard-coded demo credentials were removed - audit C4.
+#  Administrators sign in on the normal login page; require_admin() above checks users.role.)
 
 # ============================================================================
 # MAIN DASHBOARD
 # ============================================================================
 
-else:
+if ADMIN:  # always true here: require_admin() has already stopped non-admins
     st.markdown(f"""
     <div class="banner-section">
         <div class="banner-title">👨‍💼 {t('admin_dashboard_title')}</div>
-        <div class="banner-subtitle">{t('admin_dashboard_subtitle')} | {st.session_state.admin_username} | {datetime.now().strftime('%B %d, %Y')}</div>
+        <div class="banner-subtitle">{t('admin_dashboard_subtitle')} | {ADMIN_NAME_SAFE} | {datetime.now().strftime('%B %d, %Y')}</div>
     </div>
     """, unsafe_allow_html=True)
     
     # Sidebar
     with st.sidebar:
-        st.markdown(f"### 👤 {st.session_state.admin_username}")
+        st.markdown(f"### 👤 {ADMIN_NAME}")
         st.caption(t('administrator'))
         
-        if st.button(f"🚪 {t('logout')}", use_container_width=True):
+        if st.button(f"🚪 {t('logout')}", width="stretch"):
             logout()
         
         st.markdown("---")
@@ -723,7 +553,7 @@ else:
             st.metric(t('feedback'), stats['total_feedback'])
         
         st.markdown("---")
-        if st.button(f"🏠 {t('home')}", use_container_width=True):
+        if st.button(f"🏠 {t('home')}", width="stretch"):
             st.switch_page("Home.py")
     
     # Main Tabs
@@ -797,7 +627,7 @@ else:
                     xaxis=dict(gridcolor='rgba(255,255,255,0.1)'),
                     yaxis=dict(gridcolor='rgba(255,255,255,0.1)')
                 )
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
             else:
                 st.info(t('no_data_yet'))
         
@@ -848,6 +678,7 @@ else:
                         st.markdown(f"**{t('user_id')}:** {user.get('user_id')}")
                         st.markdown(f"**{t('name')}:** {user.get('name', 'N/A')}")
                         st.markdown(f"**{t('email')}:** {user.get('email', 'N/A')}")
+                        st.markdown(f"**Role:** {user.get('role', 'user')}")
                     
                     with col2:
                         st.markdown(f"**{t('created')}:** {user.get('created_at', 'N/A')}")
@@ -856,17 +687,17 @@ else:
                     
                     with col3:
                         if user.get('is_active'):
-                            if st.button(f"🚫 {t('deactivate')}", key=f"deact_{user['user_id']}", use_container_width=True):
+                            if st.button(f"🚫 {t('deactivate')}", key=f"deact_{user['user_id']}", width="stretch"):
                                 if toggle_user_active(user['user_id'], False):
                                     st.success(t('deactivated_success'))
                                     st.rerun()
                         else:
-                            if st.button(f"✅ {t('activate')}", key=f"act_{user['user_id']}", use_container_width=True):
+                            if st.button(f"✅ {t('activate')}", key=f"act_{user['user_id']}", width="stretch"):
                                 if toggle_user_active(user['user_id'], True):
                                     st.success(t('activated_success'))
                                     st.rerun()
                         
-                        if st.button(f"🗑️ {t('delete')}", key=f"del_{user['user_id']}", type="secondary", use_container_width=True):
+                        if st.button(f"🗑️ {t('delete')}", key=f"del_{user['user_id']}", type="secondary", width="stretch"):
                             if delete_user(user['user_id']):
                                 st.success(t('deleted_success'))
                                 st.rerun()
@@ -934,7 +765,7 @@ else:
                         # Map back to database status
                         new_status_db = status_options[translated_options.index(new_status_translated)]
                         
-                        if st.button(f"💾 {t('update_status')}", key=f"upd_{fb['feedback_id']}", use_container_width=True):
+                        if st.button(f"💾 {t('update_status')}", key=f"upd_{fb['feedback_id']}", width="stretch"):
                             if update_feedback_status(fb['feedback_id'], new_status_db):
                                 st.success(t('updated_success'))
                                 st.rerun()
@@ -956,7 +787,7 @@ else:
                 retention = st.number_input(t('data_retention'), value=90)
                 backup = st.checkbox(t('auto_backup'), value=True)
             
-            if st.form_submit_button(f"💾 {t('save_settings')}", use_container_width=True):
+            if st.form_submit_button(f"💾 {t('save_settings')}", width="stretch"):
                 st.success(t('settings_saved'))
     
     # Footer

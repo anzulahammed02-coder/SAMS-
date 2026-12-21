@@ -2,6 +2,7 @@
 # Farm Insurance Management System - COMPLETE WITH TRANSLATIONS
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -15,6 +16,9 @@ st.set_page_config(
     page_icon="🛡️",
     layout="wide"
 )
+
+from utils.ui_notices import session_only_notice
+session_only_notice()
 
 # Fix import path
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -32,10 +36,10 @@ def require_login():
         try:
             from utils.i18n import t
             st.error(f"❌ {t('please_login')}")
-        except:
+        except Exception:
             st.error("❌ Please login first")
         
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -49,7 +53,7 @@ try:
     
     def t(key):
         return translator.t(key)
-except:
+except Exception:
     def t(key):
         fallback = {
             'page_title': 'Farm Insurance Management',
@@ -301,15 +305,15 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #3b82f6; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {user_email}</div>
+                <div style="font-weight: 700; color: #3b82f6; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
 with col2:
-    if st.button(f"🚪 {t('logout')}", use_container_width=True):
+    if st.button(f"🚪 {t('logout')}", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -566,7 +570,7 @@ with tab2:
         col1, col2 = st.columns([1, 3])
         
         with col1:
-            submit_claim = st.form_submit_button(f"📤 {t('submit_claim')}", use_container_width=True, type="primary")
+            submit_claim = st.form_submit_button(f"📤 {t('submit_claim')}", width="stretch", type="primary")
         
         if submit_claim:
             new_claim_id = f"CLM-{len(claims_df) + 1:03d}"
@@ -644,7 +648,7 @@ with tab3:
                 plot_bgcolor='rgba(0,0,0,0)',
                 font=dict(color='#f0fdf4')
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         
         with col2:
             fig = px.bar(claims_df, x='claim_id', y='amount_claimed',
@@ -659,7 +663,7 @@ with tab3:
                 plot_bgcolor='rgba(30,41,59,0.5)',
                 font=dict(color='#f0fdf4')
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
     else:
         st.info("📭 No claims filed yet.")
 
@@ -834,7 +838,7 @@ with tab6:
     
     comparison_df = pd.DataFrame(comparison_data)
     
-    st.dataframe(comparison_df, use_container_width=True)
+    st.dataframe(comparison_df, width="stretch")
     
     col1, col2 = st.columns(2)
     
@@ -847,7 +851,7 @@ with tab6:
             plot_bgcolor='rgba(30,41,59,0.5)',
             font=dict(color='#f0fdf4')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         fig = px.scatter(comparison_df, x='Premium', y='Rating',
@@ -858,7 +862,7 @@ with tab6:
             plot_bgcolor='rgba(30,41,59,0.5)',
             font=dict(color='#f0fdf4')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     best_value = comparison_df.loc[comparison_df['Premium'].idxmin()]
     
@@ -909,11 +913,11 @@ with st.sidebar:
     st.markdown("---")
     
     # Refresh button
-    if st.button("🔄 Refresh Data", use_container_width=True):
+    if st.button("🔄 Refresh Data", width="stretch"):
         st.session_state.insurance_policies = generate_insurance_policies()
         st.session_state.insurance_claims = generate_claims()
         st.rerun()
     
     # Back to home
-    if st.button(f"🏠 {t('back_home')}", use_container_width=True):
+    if st.button(f"🏠 {t('back_home')}", width="stretch"):
         st.switch_page("Home.py")

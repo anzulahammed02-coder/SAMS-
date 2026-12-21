@@ -12,6 +12,10 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# --- audit C5: authentication required for this page ---
+from utils.auth_guard import require_login
+require_login()
+
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
@@ -131,7 +135,7 @@ def show_water_optimization():
                                 line=dict(color='#22c55e', width=2, dash='dash')))
         fig.update_layout(xaxis_title="Date", yaxis_title="Water Usage (L)", height=350, 
                          paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0.1)')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("##### 🎯 Water Distribution by Field")
@@ -144,7 +148,7 @@ def show_water_optimization():
         fig.add_trace(go.Bar(name='Optimal', x=fields, y=optimal, marker_color='#22c55e', opacity=0.7))
         fig.update_layout(barmode='group', xaxis_title="Field", yaxis_title="Water Usage (L/day)", height=350,
                          paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0.1)')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     st.markdown("##### 🎯 Water Optimization Opportunities")
     
@@ -201,7 +205,7 @@ def show_water_optimization():
                 st.markdown(f"**ROI Period:** {opp['roi']}")
             with col3:
                 st.markdown(f"**Impact:** {opp['impact']}")
-                if st.button("✅ Implement", key=f'water_{idx}', use_container_width=True):
+                if st.button("✅ Implement", key=f'water_{idx}', width="stretch"):
                     st.success("✅ Added to implementation plan!")
 
 def show_energy_optimization():
@@ -239,7 +243,7 @@ def show_energy_optimization():
                             textinfo='label+percent')])
         fig.update_layout(title="Energy Distribution (%)", height=350, 
                          paper_bgcolor='rgba(0,0,0,0)')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("##### ⏰ Hourly Energy Consumption")
@@ -251,7 +255,7 @@ def show_energy_optimization():
         fig.add_trace(go.Bar(x=hours, y=consumption_data, marker_color=colors, text=consumption_data, textposition='outside'))
         fig.update_layout(xaxis_title="Hour of Day", yaxis_title="Consumption (kWh)", height=350,
                          paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0.1)')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     st.markdown("##### ⚡ Energy Optimization Recommendations")
     
@@ -276,7 +280,7 @@ def show_energy_optimization():
                 st.markdown(f"**Reduction:** {opp['reduction']}")
                 st.markdown(f"**Priority:** {opp['priority']}")
             with col3:
-                if st.button("✅ Add to Plan", key=f'energy_{idx}', use_container_width=True):
+                if st.button("✅ Add to Plan", key=f'energy_{idx}', width="stretch"):
                     st.success("✅ Added to implementation plan!")
 
 def show_input_optimization():
@@ -312,7 +316,7 @@ def show_input_optimization():
         'Priority': ['Medium', 'High', 'Low', 'High', 'High']
     })
     
-    st.dataframe(input_opps, use_container_width=True, hide_index=True)
+    st.dataframe(input_opps, width="stretch", hide_index=True)
     
     st.markdown("##### 💡 Precision Application Benefits")
     
@@ -366,7 +370,7 @@ def show_labor_optimization():
                 st.markdown(f"**Investment:** {strat['investment']}")
             with col2:
                 st.markdown(f"**Annual Savings:** {strat['annual_savings']}")
-                if st.button("✅ Implement", key=f'labor_{idx}', use_container_width=True):
+                if st.button("✅ Implement", key=f'labor_{idx}', width="stretch"):
                     st.success("✅ Strategy added to plan!")
 
 def show_overview():
@@ -398,7 +402,7 @@ def show_overview():
         fig = go.Figure(data=[go.Bar(x=resources_cost, y=costs, marker_color=['#22c55e', '#06b6d4', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'],
                                     text=[f"₹{c:,}" for c in costs], textposition='outside')])
         fig.update_layout(yaxis_title="Annual Cost (₹)", height=350, paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0.1)')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("##### 📈 Potential Savings")
@@ -407,7 +411,7 @@ def show_overview():
         fig = go.Figure(data=[go.Bar(x=resources_cost, y=savings, marker_color='#22c55e',
                                     text=[f"₹{s:,}" for s in savings], textposition='outside')])
         fig.update_layout(yaxis_title="Annual Savings (₹)", height=350, paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0.1)')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     st.markdown("##### 🎯 Action Plan Summary")
     
@@ -420,7 +424,7 @@ def show_overview():
         'ROI Period': ['15 months', '18 months', '15 months', '9 months', '32 months']
     })
     
-    st.dataframe(action_plan, use_container_width=True, hide_index=True)
+    st.dataframe(action_plan, width="stretch", hide_index=True)
     
     st.markdown("##### ⏱️ Implementation Timeline")
     

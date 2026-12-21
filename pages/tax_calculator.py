@@ -6,6 +6,10 @@ from datetime import datetime
 
 st.set_page_config(page_title="Tax Calculator", page_icon="🧾", layout="wide", initial_sidebar_state="expanded")
 
+# --- audit C5: authentication required for this page ---
+from utils.auth_guard import require_login
+require_login()
+
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
@@ -136,7 +140,7 @@ def main():
             marker=dict(colors=['#ef4444', '#10b981'])
         )])
         fig.update_layout(title="Income Breakdown After Tax", height=400, paper_bgcolor='rgba(0,0,0,0)')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with tab2:
         st.markdown("### 💰 Farm Tax Deductions Tracker")
@@ -158,13 +162,13 @@ def main():
                         labels={'amount': 'Amount (₹)', 'category': 'Category'},
                         color='amount', color_continuous_scale='Greens')
             fig.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0.1)')
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         
         with col2:
             fig = px.pie(deductions_df, values='amount', names='category', 
                         title="Deduction Distribution", hole=0.4)
             fig.update_layout(paper_bgcolor='rgba(0,0,0,0)')
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         
         st.divider()
         st.markdown("#### 📋 Common Farm Tax Deductions")
@@ -202,7 +206,7 @@ def main():
         fig.add_trace(go.Bar(x=years, y=taxes, name='Taxes Paid', marker_color='#ef4444'))
         fig.update_layout(title='Income vs Taxes (4-Year History)', barmode='group', height=400,
                          paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0.1)')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         st.divider()
         st.markdown("#### 💵 2024 Monthly Income & Tax")
@@ -214,7 +218,7 @@ def main():
                      labels={'x': 'Month', 'y': 'Income (₹)'})
         fig.update_traces(line_color='#22c55e', line_width=3)
         fig.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0.1)')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with tab4:
         st.markdown("### 📅 Quarterly Tax Estimates")
@@ -249,10 +253,10 @@ def main():
         
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("💳 Make Payment", use_container_width=True, type="primary"):
+            if st.button("💳 Make Payment", width="stretch", type="primary"):
                 st.success("Redirecting to payment portal...")
         with col2:
-            if st.button("📅 Set Reminders", use_container_width=True):
+            if st.button("📅 Set Reminders", width="stretch"):
                 st.success("Quarterly reminders enabled!")
     
     with tab5:

@@ -3,6 +3,7 @@ Quiz and Assessments Module - Smart Agriculture Assistant
 Complete rewrite - No syntax errors
 """
 import streamlit as st
+from utils.auth_guard import require_login
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -10,13 +11,7 @@ from datetime import datetime, timedelta
 import random
 from plotly.subplots import make_subplots
 
-def require_auth(func):
-    def wrapper(*args, **kwargs):
-        if 'authenticated' not in st.session_state:
-            st.session_state.authenticated = True
-        return func(*args, **kwargs)
-    return wrapper
-
+@st.cache_data(ttl=3600, show_spinner=False)  # audit L2: sample data no longer regenerates on every click
 def generate_quizzes():
     topics = ['Crop Science', 'Soil Management', 'Pest Control', 'Irrigation Systems', 
              'Farm Equipment', 'Organic Farming', 'Agricultural Economics', 'Plant Pathology',
@@ -49,6 +44,7 @@ def generate_quizzes():
     
     return pd.DataFrame(quizzes)
 
+@st.cache_data(ttl=3600, show_spinner=False)  # audit L2: sample data no longer regenerates on every click
 def generate_quiz_attempts():
     attempts = []
     for i in range(25):
@@ -68,6 +64,7 @@ def generate_quiz_attempts():
         })
     return pd.DataFrame(attempts)
 
+@st.cache_data(ttl=3600, show_spinner=False)  # audit L2: sample data no longer regenerates on every click
 def generate_sample_questions():
     questions = [
         {
@@ -118,6 +115,7 @@ def generate_sample_questions():
     ]
     return pd.DataFrame(questions)
 
+@st.cache_data(ttl=3600, show_spinner=False)  # audit L2: sample data no longer regenerates on every click
 def generate_leaderboard():
     leaderboard = []
     for i in range(20):
@@ -132,9 +130,9 @@ def generate_leaderboard():
         })
     return pd.DataFrame(leaderboard)
 
-@require_auth
 def main():
     st.set_page_config(page_title="Quiz & Assessments", page_icon="📝", layout="wide")
+    require_login()  # audit C3/C5: real authentication guard
     
     st.markdown("""
         <style>
@@ -299,7 +297,7 @@ def main():
                     </div>
                 """, unsafe_allow_html=True)
             with col2:
-                if st.button("Start", key=f'start_{idx}', use_container_width=True):
+                if st.button("Start", key=f'start_{idx}', width="stretch"):
                     st.success(f'Starting {quiz["title"]}...')
     
     with tab2:
@@ -319,7 +317,7 @@ def main():
         st.markdown("---")
         st.info(f"This quiz contains {quiz_info['questions']} questions and has a {quiz_info['duration']} minute time limit. Good luck!")
         
-        if st.button("🚀 Start Quiz", type="primary", use_container_width=True):
+        if st.button("🚀 Start Quiz", type="primary", width="stretch"):
             st.session_state.quiz_started = True
         
         if 'quiz_started' in st.session_state and st.session_state.quiz_started:
@@ -336,7 +334,7 @@ def main():
             
             col1, col2, col3 = st.columns([1, 1, 1])
             with col2:
-                if st.button("✅ Submit Quiz", type="primary", use_container_width=True):
+                if st.button("✅ Submit Quiz", type="primary", width="stretch"):
                     correct = random.randint(3, 5)
                     total = len(questions_df)
                     score = round((correct / total) * 100, 1)
@@ -400,7 +398,7 @@ def main():
             fig = go.Figure()
             fig.add_trace(go.Scatter(x=attempts_sorted['attempt_date'], y=attempts_sorted['score'], mode='lines+markers', name='Score', line=dict(color='#f59e0b', width=3)))
             fig.update_layout(title="Score Trend", height=400)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         else:
             st.info("Complete quizzes to see analytics!")
     

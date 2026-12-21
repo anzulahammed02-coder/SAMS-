@@ -12,6 +12,10 @@ st.set_page_config(
     layout="wide"
 )
 
+# --- audit C5: authentication required for this page ---
+from utils.auth_guard import require_login
+require_login()
+
 # Premium CSS for dark mode compatibility
 st.markdown("""
     <style>
@@ -257,7 +261,7 @@ with tab1:
         plot_bgcolor='rgba(240,240,240,0.3)',
         hovermode='x unified'
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     st.markdown("---")
     st.markdown("#### ⏰ Timeline Navigator")
@@ -324,7 +328,7 @@ with tab2:
     
     fig.update_traces(line=dict(width=3, color='#10b981'))
     fig.update_layout(height=400, paper_bgcolor='white', plot_bgcolor='rgba(240,240,240,0.3)')
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     st.markdown("---")
     st.markdown("#### 📈 Multi-Metric Growth")
@@ -361,7 +365,7 @@ with tab2:
         plot_bgcolor='rgba(240,240,240,0.3)'
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 with tab3:
     st.markdown('<div class="section-header">🌡️ Environmental Changes Time-lapse</div>', unsafe_allow_html=True)
@@ -380,7 +384,7 @@ with tab3:
     
     fig.update_traces(fillcolor='rgba(239, 68, 68, 0.3)', line=dict(color='#ef4444', width=2))
     fig.update_layout(height=350, paper_bgcolor='white', plot_bgcolor='rgba(240,240,240,0.3)')
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     st.markdown("#### 💧 Soil Moisture Levels")
     
@@ -396,7 +400,7 @@ with tab3:
     
     fig.update_traces(fillcolor='rgba(59, 130, 246, 0.3)', line=dict(color='#3b82f6', width=2))
     fig.update_layout(height=350, paper_bgcolor='white', plot_bgcolor='rgba(240,240,240,0.3)')
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     st.markdown("---")
     st.markdown("#### 🌍 Environmental Overview")
@@ -438,7 +442,7 @@ with tab3:
         plot_bgcolor='rgba(240,240,240,0.3)'
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 with tab4:
     st.markdown('<div class="section-header">📊 Multi-Field Comparison View</div>', unsafe_allow_html=True)
@@ -464,7 +468,7 @@ with tab4:
         )
         
         fig.update_layout(height=400, paper_bgcolor='white', plot_bgcolor='rgba(240,240,240,0.3)')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         st.markdown("#### 💚 Health Score Comparison")
         
@@ -478,7 +482,7 @@ with tab4:
         )
         
         fig.update_layout(height=400, paper_bgcolor='white', plot_bgcolor='rgba(240,240,240,0.3)')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         st.markdown("---")
         st.markdown("#### 📊 Latest Metrics Comparison")
@@ -497,7 +501,7 @@ with tab4:
                 color_continuous_scale='RdYlGn'
             )
             fig.update_layout(paper_bgcolor='white', plot_bgcolor='rgba(240,240,240,0.3)')
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         
         with col2:
             fig = px.bar(
@@ -509,7 +513,7 @@ with tab4:
                 color_continuous_scale='Greens'
             )
             fig.update_layout(paper_bgcolor='white', plot_bgcolor='rgba(240,240,240,0.3)')
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
     else:
         st.info("Select at least one field to view comparisons")
 
@@ -563,14 +567,14 @@ with tab5:
     col1, col2, col3 = st.columns([1, 1, 1])
     
     with col1:
-        if st.button("🎬 Generate Time-lapse", use_container_width=True, type="primary"):
+        if st.button("🎬 Generate Time-lapse", width="stretch", type="primary"):
             st.success("Time-lapse generation started!")
             st.info(f"Creating {resolution} video at {fps} FPS...")
     
     with col2:
-        if st.button("📥 Export Data", use_container_width=True):
+        if st.button("📥 Export Data", width="stretch"):
             st.success("Data exported successfully!")
     
     with col3:
-        if st.button("🔄 Reset Settings", use_container_width=True):
+        if st.button("🔄 Reset Settings", width="stretch"):
             st.info("Settings reset to default")

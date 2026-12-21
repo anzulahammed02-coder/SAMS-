@@ -12,6 +12,10 @@ import os
 
 st.set_page_config(page_title="Email Reports", page_icon="📧", layout="wide")
 
+# --- audit C5: authentication required for this page ---
+from utils.auth_guard import require_login
+require_login()
+
 st.title("📧 Automated Email Reports")
 st.markdown("Configure and send automated reports to your email")
 
@@ -19,7 +23,7 @@ st.markdown("Configure and send automated reports to your email")
 if 'email_settings' not in st.session_state:
     st.session_state.email_settings = {
         'sender_email': '',
-        'sender_password': '',
+        'sender_password': os.environ.get('SAMS_REPORT_SMTP_PASSWORD', ''),
         'recipient_email': '',
         'smtp_server': 'smtp.gmail.com',
         'smtp_port': 587
@@ -35,25 +39,53 @@ if 'report_schedule' not in st.session_state:
 if 'email_history' not in st.session_state:
     st.session_state.email_history = []
 
-# Data file
-EMAIL_DATA_FILE = "email_reports_data.json"
+# Data file (audit H3).  The SMTP password is NEVER written to disk: it lives only in this
+# user's session memory (optionally seeded from the SAMS_REPORT_SMTP_PASSWORD environment
+# variable).  Settings are stored per user, in the project data folder.
+from utils.config import data_root
+EMAIL_DATA_FILE = str(data_root() / "email_reports_data.json")
+_USER_KEY = str(st.session_state.get('user_id'))
 
-def load_email_data():
-    if os.path.exists(EMAIL_DATA_FILE):
+def _read_store():
+    if not os.path.exists(EMAIL_DATA_FILE):
+        return {'version': 2, 'users': {}}
+    try:
         with open(EMAIL_DATA_FILE, 'r') as f:
             data = json.load(f)
-            st.session_state.email_settings = data.get('settings', st.session_state.email_settings)
-            st.session_state.report_schedule = data.get('schedule', st.session_state.report_schedule)
-            st.session_state.email_history = data.get('history', [])
+    except (ValueError, OSError):
+        return {'version': 2, 'users': {}}
+    if data.get('version') != 2:
+        # Legacy single-user file: keep its non-secret content aside, drop the stored password.
+        legacy = data.get('settings', {})
+        legacy.pop('sender_password', None)
+        data = {'version': 2, 'users': {}, 'legacy': {'settings': legacy,
+                'schedule': data.get('schedule', {}), 'history': data.get('history', [])}}
+        _write_store(data)   # scrub the old file immediately
+    return data
 
-def save_email_data():
-    data = {
-        'settings': st.session_state.email_settings,
-        'schedule': st.session_state.report_schedule,
-        'history': st.session_state.email_history
-    }
+def _write_store(data):
     with open(EMAIL_DATA_FILE, 'w') as f:
         json.dump(data, f)
+
+def load_email_data():
+    entry = _read_store().get('users', {}).get(_USER_KEY)
+    if entry:
+        saved = dict(entry.get('settings', {}))
+        saved['sender_password'] = st.session_state.email_settings.get('sender_password', '')
+        st.session_state.email_settings = {**st.session_state.email_settings, **saved}
+        st.session_state.report_schedule = entry.get('schedule', st.session_state.report_schedule)
+        st.session_state.email_history = entry.get('history', [])
+
+def save_email_data():
+    data = _read_store()
+    settings = dict(st.session_state.email_settings)
+    settings.pop('sender_password', None)          # never persisted
+    data.setdefault('users', {})[_USER_KEY] = {
+        'settings': settings,
+        'schedule': st.session_state.report_schedule,
+        'history': st.session_state.email_history,
+    }
+    _write_store(data)
 
 load_email_data()
 
@@ -76,8 +108,9 @@ with tab1:
         sender_password = st.text_input(
             "Email Password / App Password",
             type="password",
-            value=st.session_state.email_settings['sender_password'],
-            placeholder="Enter your email password"
+            placeholder=("Saved for this session - leave empty to keep it"
+                         if st.session_state.email_settings['sender_password'] else "Enter your email password"),
+            help="Kept in memory for this browser session only; never written to disk."
         )
         
         recipient_email = st.text_input(
@@ -100,12 +133,12 @@ with tab1:
                 max_value=65535
             )
         
-        submitted = st.form_submit_button("💾 Save Settings", use_container_width=True)
+        submitted = st.form_submit_button("💾 Save Settings", width="stretch")
         
         if submitted:
             st.session_state.email_settings = {
                 'sender_email': sender_email,
-                'sender_password': sender_password,
+                'sender_password': sender_password or st.session_state.email_settings['sender_password'],
                 'recipient_email': recipient_email,
                 'smtp_server': smtp_server,
                 'smtp_port': smtp_port
@@ -202,7 +235,7 @@ with tab2:
             default=["Sensor Data", "Financial Summary"]
         )
         
-        submitted_schedule = st.form_submit_button("💾 Save Schedule", use_container_width=True)
+        submitted_schedule = st.form_submit_button("💾 Save Schedule", width="stretch")
         
         if submitted_schedule:
             st.session_state.report_schedule = {
@@ -250,7 +283,7 @@ with tab3:
             placeholder="Add any additional information to include in the report..."
         )
         
-        send_now = st.form_submit_button("📧 Generate & Send Report", use_container_width=True, type="primary")
+        send_now = st.form_submit_button("📧 Generate & Send Report", width="stretch", type="primary")
         
         if send_now:
             if not st.session_state.email_settings['sender_email']:
@@ -370,7 +403,7 @@ with tab4:
     
     if st.session_state.email_history:
         df_history = pd.DataFrame(st.session_state.email_history)
-        st.dataframe(df_history, use_container_width=True, hide_index=True)
+        st.dataframe(df_history, width="stretch", hide_index=True)
         
         if st.button("🗑️ Clear History"):
             st.session_state.email_history = []

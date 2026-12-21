@@ -1,0 +1,16 @@
+/* Custom styles for Smart Agriculture Assistant */
+
+.main-header {
+    color: #2E7D32;
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.metric-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px;
+    border-radius: 10px;
+    color: white;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}

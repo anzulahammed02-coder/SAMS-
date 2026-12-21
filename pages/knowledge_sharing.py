@@ -1,4 +1,5 @@
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 import pandas as pd
 from io import BytesIO
 from reportlab.lib.pagesizes import letter
@@ -13,6 +14,10 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+# --- audit C5: authentication required for this page ---
+from utils.auth_guard import require_login
+require_login()
 
 st.markdown("""
 <style>
@@ -271,9 +276,9 @@ with tab1:
                     st.info("Content loaded - see below")
                     st.markdown(f"""
                     <div class="content-box">
-                        <h3>{item['title']}</h3>
-                        <p><strong>By {item['author']}</strong></p>
-                        <p>{item['description']}</p>
+                        <h3>{_esc(item['title'])}</h3>
+                        <p><strong>By {_esc(item['author'])}</strong></p>
+                        <p>{_esc(item['description'])}</p>
                     </div>
                     """, unsafe_allow_html=True)
             
@@ -313,10 +318,10 @@ with tab2:
     
     col1, col2 = st.columns(2)
     with col1:
-        if st.button("📤 Publish", type="primary", use_container_width=True):
+        if st.button("📤 Publish", type="primary", width="stretch"):
             st.success("✅ Knowledge shared successfully! +50 learning points earned!")
     with col2:
-        if st.button("📋 Save Draft", use_container_width=True):
+        if st.button("📋 Save Draft", width="stretch"):
             st.info("Draft saved to your library")
 
 with tab3:
@@ -333,7 +338,7 @@ with tab3:
             'Saved On': ['Oct 25', 'Oct 23', 'Oct 20', 'Oct 18'],
             'Progress': ['100%', '60%', '100%', '45%']
         })
-        st.dataframe(saved_df, use_container_width=True, hide_index=True)
+        st.dataframe(saved_df, width="stretch", hide_index=True)
     
     elif my_content == "My Contributions":
         st.markdown("#### ✍️ Your Shared Knowledge")
@@ -344,7 +349,7 @@ with tab3:
             'Views': [245, 512, 389],
             'Helpful': ['24 ❤️', '48 ❤️', '32 ❤️']
         })
-        st.dataframe(contrib_df, use_container_width=True, hide_index=True)
+        st.dataframe(contrib_df, width="stretch", hide_index=True)
     
     else:
         st.markdown("#### 👀 Recently Viewed")
@@ -354,7 +359,7 @@ with tab3:
             'Viewed': ['Today 2:30 PM', 'Yesterday 10:15 AM', '2 days ago'],
             'Duration': ['18 min', '45 min', '25 min']
         })
-        st.dataframe(recent_df, use_container_width=True, hide_index=True)
+        st.dataframe(recent_df, width="stretch", hide_index=True)
 
 with tab4:
     st.markdown("### 📊 Learning Analytics")
@@ -383,7 +388,7 @@ with tab4:
     fig.add_trace(go.Bar(x=categories, y=completed, marker_color='#22c55e', text=completed, textposition='outside'))
     fig.update_layout(xaxis_title="Resource Type", yaxis_title="Completed", height=350,
                      paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0.1)')
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 with st.sidebar:
     st.markdown("### 📚 Knowledge Sharing")

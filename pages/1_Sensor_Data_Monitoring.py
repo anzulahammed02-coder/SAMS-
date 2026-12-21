@@ -2,6 +2,8 @@
 # COMPLETE SENSOR MONITORING WITH VIRTUAL SENSORS - FIXED
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
+from utils.config import db_path as _cfg_db_path  # audit M5: project-anchored DB path
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
@@ -32,12 +34,12 @@ def require_login():
             from utils.i18n import t
             error_msg = t('please_login')
             login_btn = t('login')
-        except:
+        except Exception:
             error_msg = "Please login to access this page"
             login_btn = "Login"
         
         st.error(f"❌ {error_msg}")
-        if st.button(f"🔓 {login_btn}", use_container_width=True):
+        if st.button(f"🔓 {login_btn}", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -54,13 +56,13 @@ except Exception as e:
 try:
     from utils.database_setup import AgricultureDatabase
     HAS_DATABASE = True
-except:
+except Exception:
     HAS_DATABASE = False
 
 try:
     from utils.i18n import get_translator, t
     HAS_I18N = True
-except:
+except Exception:
     HAS_I18N = False
     # Fallback translation function
     def t(key):
@@ -100,14 +102,14 @@ if HAS_I18N:
     translator = get_translator()
     try:
         translator.load_page_translations('sensor_monitoring')
-    except:
+    except Exception:
         pass
 
 # Initialize session state
 if HAS_DATABASE and 'db' not in st.session_state:
     try:
-        st.session_state.db = AgricultureDatabase(db_path="database/agriculture.db")
-    except:
+        st.session_state.db = AgricultureDatabase(db_path=_cfg_db_path("sensor"))
+    except Exception:
         st.session_state.db = None
 
 if 'sensor_history' not in st.session_state:
@@ -356,8 +358,8 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #1B5E20; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #666; font-size: 0.9rem;">📧 {user_email}</div>
+                <div style="font-weight: 700; color: #86efac; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
@@ -365,7 +367,7 @@ with col1:
     st.markdown(user_info_html, unsafe_allow_html=True)
 
 with col2:
-    if st.button(f"🚪 {t('logout')}", use_container_width=True):
+    if st.button(f"🚪 {t('logout')}", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -404,7 +406,7 @@ with col3:
     show_alerts = st.checkbox(f"🚨 {t('show_alerts')}", value=True)
 
 with col4:
-    if st.button(f"🔄 {t('refresh')}", use_container_width=True):
+    if st.button(f"🔄 {t('refresh')}", width="stretch"):
         st.rerun()
 
 st.markdown('</div>', unsafe_allow_html=True)
@@ -638,7 +640,7 @@ if len(st.session_state.sensor_history) > 1:
             plot_bgcolor='rgba(240,240,240,0.5)',
             paper_bgcolor='white'
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with tab2:
         fig = go.Figure()
@@ -668,7 +670,7 @@ if len(st.session_state.sensor_history) > 1:
             plot_bgcolor='rgba(240,240,240,0.5)',
             paper_bgcolor='white'
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with tab3:
         col1, col2 = st.columns(2)
@@ -682,7 +684,7 @@ if len(st.session_state.sensor_history) > 1:
             )
             fig.update_traces(line_color='#FFA502', fillcolor='rgba(255, 165, 2, 0.3)')
             fig.update_layout(plot_bgcolor='rgba(240,240,240,0.5)', paper_bgcolor='white', height=400)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         
         with col2:
             fig = px.bar(
@@ -694,7 +696,7 @@ if len(st.session_state.sensor_history) > 1:
             )
             fig.update_traces(marker_color='#546DE5')
             fig.update_layout(plot_bgcolor='rgba(240,240,240,0.5)', paper_bgcolor='white', height=400)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
 else:
     st.info("📊 Collecting data... Refresh to see trends (minimum 2 readings required)")
@@ -707,7 +709,7 @@ with st.expander("📋 View Raw Sensor Data"):
     if st.session_state.sensor_history:
         st.dataframe(
             pd.DataFrame(st.session_state.sensor_history).tail(20),
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
     else:

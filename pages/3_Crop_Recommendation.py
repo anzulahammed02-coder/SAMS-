@@ -2,6 +2,7 @@
 # ENHANCED AI CROP RECOMMENDATION WITH DARK MODE & TRANSLATIONS
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
@@ -30,7 +31,7 @@ def require_login():
     """Redirect if not authenticated"""
     if not st.session_state.get('authenticated', False):
         st.error("❌ Please login first")
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -46,7 +47,7 @@ try:
     translator.load_page_translations('crop_recommendation')
     def t(key): return translator.t(key)
     HAS_I18N = True
-except:
+except Exception:
     def t(key): return key
     HAS_I18N = False
 
@@ -711,15 +712,15 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #4ade80; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #94a3b8; font-size: 0.9rem;">📧 {user_email}</div>
+                <div style="font-weight: 700; color: #4ade80; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #94a3b8; font-size: 0.9rem;">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
 with col2:
-    if st.button("🚪 Logout", use_container_width=True):
+    if st.button("🚪 Logout", width="stretch"):
         for key in ['authenticated', 'user_id', 'user_name', 'user_email']:
             if key in st.session_state:
                 del st.session_state[key]
@@ -830,7 +831,7 @@ with tab1:
         help="Choose the season when you plan to cultivate"
     )
     
-    if st.button("🔍 Get Crop Recommendations", use_container_width=True, type="primary"):
+    if st.button("🔍 Get Crop Recommendations", width="stretch", type="primary"):
         st.markdown('<div class="custom-divider"></div>', unsafe_allow_html=True)
         st.markdown('<div class="section-header">🏆 Recommended Crops for Your Conditions</div>', unsafe_allow_html=True)
         
@@ -979,7 +980,7 @@ with tab1:
                             font=dict(color='#e8f5e9')
                         )
                         
-                        st.plotly_chart(fig, use_container_width=True)
+                        st.plotly_chart(fig, width="stretch")
                         
                         st.markdown(f'<div class="info-box"><strong style="color: #4ade80;">Temperature Range:</strong> {data["temp_range"][0]}-{data["temp_range"][1]}°C</div>', unsafe_allow_html=True)
                         st.markdown(f'<div class="info-box"><strong style="color: #4ade80;">Rainfall:</strong> {data["rainfall"][0]}-{data["rainfall"][1]} cm/month</div>', unsafe_allow_html=True)
@@ -1138,7 +1139,7 @@ with tab3:
         st.markdown("### 📋 Comparison Table")
         st.dataframe(
             df_comparison, 
-            use_container_width=True, 
+            width="stretch", 
             hide_index=True,
             height=250
         )
@@ -1178,7 +1179,7 @@ with tab3:
             yaxis=dict(gridcolor='rgba(255,255,255,0.1)'),
             xaxis=dict(gridcolor='rgba(255,255,255,0.1)')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         st.markdown("### 💧 Rainfall Requirements")
         
@@ -1204,7 +1205,7 @@ with tab3:
             xaxis=dict(gridcolor='rgba(255,255,255,0.1)'),
             height=400
         )
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
     else:
         st.info("ℹ️ Please select at least 2 crops to compare")
 
@@ -1306,7 +1307,7 @@ with tab5:
         growth_str = data['growth_days'].split('-')[0]
         try:
             growth_days = int(growth_str)
-        except:
+        except Exception:
             growth_days = 100
         growth_data.append({'Crop': crop, 'Days': growth_days, 'Icon': data['icon']})
     
@@ -1330,7 +1331,7 @@ with tab5:
         yaxis=dict(gridcolor='rgba(255,255,255,0.1)'),
         xaxis=dict(gridcolor='rgba(255,255,255,0.1)')
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     st.markdown('<div class="custom-divider"></div>', unsafe_allow_html=True)
     st.markdown("### 🌡️ Temperature Requirements Matrix")
@@ -1366,7 +1367,7 @@ with tab5:
         yaxis=dict(gridcolor='rgba(255,255,255,0.1)'),
         xaxis=dict(gridcolor='rgba(255,255,255,0.1)')
     )
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width="stretch")
     
     st.markdown('<div class="custom-divider"></div>', unsafe_allow_html=True)
     st.markdown("### 💧 Water Requirements Analysis")
@@ -1391,7 +1392,7 @@ with tab5:
         plot_bgcolor='rgba(0,0,0,0)',
         font=dict(color='#e8f5e9')
     )
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width="stretch")
 
 # ============================================================================
 # FOOTER
@@ -1424,7 +1425,7 @@ with st.sidebar:
     """)
     
     st.markdown("---")
-    if st.button("🏠 Back to Home", use_container_width=True, type="primary"):
+    if st.button("🏠 Back to Home", width="stretch", type="primary"):
         st.switch_page("Home.py")
     
     st.markdown("---")

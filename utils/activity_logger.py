@@ -1,11 +1,13 @@
 # FILE: utils/activity_logger.py
 import sqlite3
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import json
 
+from utils.config import db_path as _cfg_db_path
+
 class ActivityLogger:
-    def __init__(self, db_path='smart_agriculture.db'):
-        self.db_path = db_path
+    def __init__(self, db_path=None):
+        self.db_path = str(db_path) if db_path else _cfg_db_path('main')  # audit M5: anchored path
         self._ensure_table_exists()
     
     def _ensure_table_exists(self):
@@ -46,7 +48,7 @@ class ActivityLogger:
         try:
             conn = sqlite3.connect(self.db_path)
             cursor = conn.cursor()
-            since = datetime.now() - timedelta(days=days)
+            since = (datetime.now(timezone.utc) - timedelta(days=days)).strftime('%Y-%m-%d %H:%M:%S')  # UTC, same clock as CURRENT_TIMESTAMP (audit H8)
             cursor.execute('''
                 SELECT action, module, details, status, timestamp
                 FROM activity_logs

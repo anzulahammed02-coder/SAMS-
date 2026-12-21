@@ -2,6 +2,8 @@
 # COMPLETE AI PREDICTION SYSTEM WITH AUTHENTICATION, TRANSLATION & COLORFUL UI
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
+from utils.config import db_path as _cfg_db_path  # audit M5: project-anchored DB path
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
@@ -11,7 +13,7 @@ import sqlite3
 
 # Import utilities
 from utils.i18n import get_translator
-from config.colors import get_theme_css
+from colors import get_theme_css  # audit H1: colors.py lives in the project root (there is no config/ package)
 from utils.activity_logger import ActivityLogger
 
 # ========== PAGE CONFIGURATION ==========
@@ -28,10 +30,10 @@ def require_login():
         try:
             from utils.i18n import t
             st.error(f"❌ {t('please_login')}")
-        except:
+        except Exception:
             st.error("❌ Please login first")
         
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -45,7 +47,7 @@ try:
     
     def t(key):
         return translator.t(key)
-except:
+except Exception:
     # Fallback if translation fails
     def t(key):
         fallback_translations = {
@@ -217,14 +219,14 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ========== ACTIVITY LOGGER ==========
-logger = ActivityLogger(db_path='smart_agriculture.db')
+logger = ActivityLogger(db_path=_cfg_db_path('main'))
 user_id = st.session_state.get('user_id')
 
 # Log page view
 logger.log_activity(user_id, 'page_view', 'ai_prediction')
 
 # ========== DATABASE SETUP ==========
-DB_PATH = 'smart_agriculture.db'
+DB_PATH = _cfg_db_path('main')
 
 def ensure_prediction_table():
     """Create predictions table if not exists"""
@@ -265,8 +267,8 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #1B5E20; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #666; font-size: 0.9rem;">📧 {user_email}</div>
+                <div style="font-weight: 700; color: #86efac; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
@@ -274,7 +276,7 @@ with col1:
     st.markdown(user_info_html, unsafe_allow_html=True)
 
 with col2:
-    if st.button(f"🚪 {t('logout')}", use_container_width=True):
+    if st.button(f"🚪 {t('logout')}", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -356,7 +358,7 @@ with st.sidebar:
         st.metric(t('avg_accuracy'), f"{avg_accuracy:.1f}%")
     
     st.markdown("---")
-    if st.button(t('back_home'), use_container_width=True):
+    if st.button(t('back_home'), width="stretch"):
         st.switch_page("Home.py")
 
 # ========== TABS ==========
@@ -399,7 +401,7 @@ with tab1:
     with col2:
         st.markdown(f"#### {t('prediction_results')}")
         
-        if st.button(t('predict_yield'), type="primary", use_container_width=True):
+        if st.button(t('predict_yield'), type="primary", width="stretch"):
             with st.spinner(t('analyzing')):
                 # Simulate prediction
                 base_yield = {
@@ -488,7 +490,7 @@ with tab1:
             plot_bgcolor='rgba(0,0,0,0)',
             font=dict(color='#f0fdf4')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 # ========== TAB 2: DISEASE DETECTION ==========
 with tab2:
@@ -527,7 +529,7 @@ with tab2:
     with col2:
         st.markdown(f"#### {t('disease_risk_analysis')}")
         
-        if st.button(t('analyze_risk'), type="primary", use_container_width=True):
+        if st.button(t('analyze_risk'), type="primary", width="stretch"):
             with st.spinner(t('analyzing_risk')):
                 risk_score = 0
                 risk_factors = []
@@ -599,7 +601,7 @@ with tab2:
                     paper_bgcolor='rgba(0,0,0,0)',
                     font=dict(color='#f0fdf4')
                 )
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
                 
                 if risk_factors:
                     st.markdown(f"#### {t('risk_factors')}")
@@ -680,7 +682,7 @@ with tab3:
     with col2:
         st.markdown(f"#### {t('price_forecast')}")
         
-        if st.button(t('forecast_price'), type="primary", use_container_width=True):
+        if st.button(t('forecast_price'), type="primary", width="stretch"):
             with st.spinner(t('analyzing_trends')):
                 # Simulate forecast
                 base_change = 0
@@ -768,7 +770,7 @@ with tab3:
                     plot_bgcolor='rgba(0,0,0,0)',
                     font=dict(color='#f0fdf4')
                 )
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
                 
                 st.markdown(f"#### {t('selling_recommendation')}")
                 
@@ -810,7 +812,7 @@ with tab4:
         
         st.markdown("---")
         
-        if st.button(t('train_all'), type="primary", use_container_width=True):
+        if st.button(t('train_all'), type="primary", width="stretch"):
             with st.spinner(t('training_progress')):
                 progress = st.progress(0)
                 
@@ -856,7 +858,7 @@ with tab4:
                 plot_bgcolor='rgba(0,0,0,0)',
                 font=dict(color='#f0fdf4')
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         else:
             st.info(t('train_to_see'))
 
@@ -890,7 +892,7 @@ with tab5:
         
         filtered_df = df_history[mask].sort_values('Date', ascending=False)
         
-        st.dataframe(filtered_df, use_container_width=True, hide_index=True)
+        st.dataframe(filtered_df, width="stretch", hide_index=True)
         
         st.markdown("---")
         col1, col2, col3 = st.columns(3)

@@ -1,5 +1,6 @@
 # pages/User_Dashboard.py - ENHANCED VERSION WITH TRANSLATIONS
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 from utils.auth_enhanced import UserAuthManager
 from utils.i18n import get_translator, t
 import pandas as pd
@@ -165,7 +166,7 @@ def log_page_activity(module_name, action, details=None):
                 action=action,
                 action_details=details
             )
-    except:
+    except Exception:
         pass
 
 # ============================================================================
@@ -230,7 +231,7 @@ def show_profile_section():
             <h3 style='color: #22c55e; margin-bottom: 20px;'>{t('profile_information')}</h3>
             <div style='margin-bottom: 15px;'>
                 <strong style='color: #86efac;'>📛 {t('full_name')}:</strong>
-                <p style='font-size: 1.2rem; margin: 5px 0;'>{user_info['name']}</p>
+                <p style='font-size: 1.2rem; margin: 5px 0;'>{_esc(user_info['name'])}</p>
             </div>
             <div style='margin-bottom: 15px;'>
                 <strong style='color: #86efac;'>📧 {t('email_address')}:</strong>
@@ -281,7 +282,7 @@ def show_profile_management():
             new_email = st.text_input(t('email'), value=user_info['email'], disabled=True)
             st.caption(f"📧 {t('email_cannot_change')}")
             
-            if st.form_submit_button(f"💾 {t('save_changes')}", use_container_width=True):
+            if st.form_submit_button(f"💾 {t('save_changes')}", width="stretch"):
                 if new_name != user_info['name']:
                     success, message = auth.update_user_profile(
                         st.session_state.user_id, 
@@ -304,7 +305,7 @@ def show_profile_management():
             new_pwd = st.text_input(t('new_password'), type="password")
             confirm_pwd = st.text_input(t('confirm_new_password'), type="password")
             
-            if st.form_submit_button(f"🔄 {t('change_password')}", use_container_width=True):
+            if st.form_submit_button(f"🔄 {t('change_password')}", width="stretch"):
                 if not old_pwd or not new_pwd:
                     st.error(f"❌ {t('all_fields_required')}")
                 elif new_pwd != confirm_pwd:
@@ -340,7 +341,7 @@ def show_profile_management():
             index=list(languages.keys()).index(current_lang_name)
         )
         
-        if st.button(f"💾 {t('save_language')}", use_container_width=True):
+        if st.button(f"💾 {t('save_language')}", width="stretch"):
             lang_code = languages[lang]
             success, message = auth.update_user_profile(
                 st.session_state.user_id, 
@@ -509,7 +510,7 @@ def show_activity_history():
             df = pd.DataFrame(df_data)
             st.dataframe(
                 df, 
-                use_container_width=True, 
+                width="stretch", 
                 hide_index=True,
                 height=600
             )
@@ -540,7 +541,7 @@ def show_history_management():
     with col1:
         st.markdown("**Clear All History**")
         st.caption("Remove all activity records")
-        if st.button("🗑️ Clear All", key="clear_all", use_container_width=True):
+        if st.button("🗑️ Clear All", key="clear_all", width="stretch"):
             if st.session_state.get('confirm_clear_all', False):
                 with st.spinner("Clearing..."):
                     success, message = auth.clear_activity_history(st.session_state.user_id)
@@ -558,7 +559,7 @@ def show_history_management():
     with col2:
         st.markdown("**Clear Last 7 Days**")
         st.caption("Remove recent week")
-        if st.button("🗑️ Last 7 Days", key="clear_7", use_container_width=True):
+        if st.button("🗑️ Last 7 Days", key="clear_7", width="stretch"):
             success, message = auth.clear_activity_history(st.session_state.user_id, days=7)
             if success:
                 st.success("✅ Last 7 days cleared")
@@ -570,7 +571,7 @@ def show_history_management():
     with col3:
         st.markdown("**Clear Last 30 Days**")
         st.caption("Remove last month")
-        if st.button("🗑️ Last 30 Days", key="clear_30", use_container_width=True):
+        if st.button("🗑️ Last 30 Days", key="clear_30", width="stretch"):
             success, message = auth.clear_activity_history(st.session_state.user_id, days=30)
             if success:
                 st.success("✅ Last 30 days cleared")
@@ -588,7 +589,7 @@ def show_history_management():
             "Analytics", "Reports", "User Dashboard"
         ]
         selected_module = st.selectbox("Select Module", modules_clear, key="module_clear", label_visibility="collapsed")
-        if st.button(f"🗑️ Clear", key="clear_module", use_container_width=True):
+        if st.button(f"🗑️ Clear", key="clear_module", width="stretch"):
             success, message = auth.clear_activity_history(
                 st.session_state.user_id, 
                 days=36500,
@@ -715,7 +716,7 @@ def show_logout_button():
     
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
-        if st.button("🚪 Logout from Dashboard", key="logout_btn", use_container_width=True):
+        if st.button("🚪 Logout from Dashboard", key="logout_btn", width="stretch"):
             log_page_activity("User Dashboard", "Logged out")
             st.session_state.authenticated = False
             st.session_state.user_id = None
@@ -744,7 +745,7 @@ def main():
         border: 2px solid rgba(34, 197, 94, 0.3);
         box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
     '>
-        <h1 style='margin: 0; color: #f0fdf4;'>👋 {t('welcome_title')}, {st.session_state.user_name}!</h1>
+        <h1 style='margin: 0; color: #f0fdf4;'>👋 {t('welcome_title')}, {_esc(st.session_state.user_name)}!</h1>
         <p style='margin: 10px 0 0 0; color: #86efac; font-size: 1.1rem;'>{t('welcome_subtitle')}</p>
     </div>
     """, unsafe_allow_html=True)

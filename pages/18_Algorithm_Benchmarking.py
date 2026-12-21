@@ -85,7 +85,7 @@ with col3:
 # TRAIN AND EVALUATE
 # =============================================================================
 
-if st.button("🚀 Run Benchmark", type="primary", use_container_width=True):
+if st.button("🚀 Run Benchmark", type="primary", width="stretch"):
     
     with st.spinner("Training models..."):
         
@@ -183,7 +183,7 @@ if st.button("🚀 Run Benchmark", type="primary", use_container_width=True):
         for col in ['Accuracy', 'Precision', 'Recall', 'F1-Score']:
             df_results[col] = (df_results[col] * 100).round(2)
         
-        st.dataframe(df_results, use_container_width=True)
+        st.dataframe(df_results, width="stretch")
         
         # Winner
         winner = df_results.iloc[0]
@@ -209,7 +209,7 @@ if st.button("🚀 Run Benchmark", type="primary", use_container_width=True):
             height=500
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         # Confusion matrices
         st.markdown("---")
@@ -238,4 +238,4 @@ if st.button("🚀 Run Benchmark", type="primary", use_container_width=True):
                 height=600
             )
             
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")

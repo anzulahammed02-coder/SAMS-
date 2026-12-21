@@ -1,6 +1,7 @@
 # pages/drone_footage_display.py
 # COMPLETE DRONE FOOTAGE DISPLAY - WITH TRANSLATION
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
@@ -30,7 +31,7 @@ def require_login():
     """Redirect if not authenticated"""
     if not st.session_state.get('authenticated', False):
         st.error("❌ Please login to access this page")
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -44,7 +45,7 @@ try:
     from utils.i18n import get_translator, t
     translator = get_translator()
     translator.load_page_translations('drone_footage_display')
-except:
+except Exception:
     def t(key):
         return key
 
@@ -302,23 +303,23 @@ with st.sidebar:
          margin-bottom: 20px; border: 1px solid rgba(20, 184, 166, 0.3);">
         <div style="font-size: 2rem; text-align: center; margin-bottom: 10px;">👤</div>
         <div style="text-align: center;">
-            <div style="font-weight: 700; color: #86efac; font-size: 1.1rem;">{user_name}</div>
-            <div style="color: #cbd5e1; font-size: 0.85rem;">📧 {user_email}</div>
+            <div style="font-weight: 700; color: #86efac; font-size: 1.1rem;">{_esc(user_name)}</div>
+            <div style="color: #cbd5e1; font-size: 0.85rem;">📧 {_esc(user_email)}</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
     
     st.markdown("### 🧭 " + t('navigation'))
     
-    if st.button("🏠 " + t('home'), use_container_width=True):
+    if st.button("🏠 " + t('home'), width="stretch"):
         st.switch_page("Home.py")
     
-    if st.button("🌐 Language Settings", use_container_width=True):
+    if st.button("🌐 Language Settings", width="stretch"):
         st.switch_page("pages/Language_Settings.py")
     
     st.divider()
     
-    if st.button("🚪 " + t('logout'), use_container_width=True, type="primary"):
+    if st.button("🚪 " + t('logout'), width="stretch", type="primary"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -352,7 +353,7 @@ with col2:
 with col3:
     show_alerts = st.checkbox(f"🚨 {t('show_alerts')}", value=True)
 with col4:
-    if st.button(f"🔄 {t('refresh')}", use_container_width=True):
+    if st.button(f"🔄 {t('refresh')}", width="stretch"):
         st.rerun()
 
 st.markdown('</div>', unsafe_allow_html=True)
@@ -432,7 +433,7 @@ with tab1:
             with col_up1:
                 new_id = st.text_input("ID", value=f"DRONE-{random.randint(10000, 99999)}")
             with col_up2:
-                if st.button("💾 " + t('save'), use_container_width=True, type="primary"):
+                if st.button("💾 " + t('save'), width="stretch", type="primary"):
                     if save_uploaded_video(uploaded_file, new_id):
                         st.success(f"✅ Uploaded! ID: {new_id}")
                         st.balloons()
@@ -571,13 +572,13 @@ with tab2:
     # Playback controls
     col1, col2, col3, col4 = st.columns(4)
     with col1:
-        st.button("⏮️ Previous", use_container_width=True)
+        st.button("⏮️ Previous", width="stretch")
     with col2:
-        st.button("▶️ " + t('play'), type="primary", use_container_width=True)
+        st.button("▶️ " + t('play'), type="primary", width="stretch")
     with col3:
-        st.button("⏸️ Pause", use_container_width=True)
+        st.button("⏸️ Pause", width="stretch")
     with col4:
-        st.button("⏭️ Next", use_container_width=True)
+        st.button("⏭️ Next", width="stretch")
     
     st.slider("Timeline", 0, 100, 25)
 
@@ -603,7 +604,7 @@ with tab3:
         height=600
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 # TAB 4: ANALYTICS
 with tab4:
@@ -615,13 +616,13 @@ with tab4:
         type_counts = df['footage_type'].value_counts()
         fig = px.pie(values=type_counts.values, names=type_counts.index,
                     title="Flights by Type", hole=0.4)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         model_counts = df['drone_model'].value_counts()
         fig = px.bar(x=model_counts.index, y=model_counts.values,
                     title="Flights by Model")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 # ============================================================================
 # FOOTER

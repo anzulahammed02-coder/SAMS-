@@ -2,6 +2,7 @@
 # Invoice & Billing System - COMPLETE WITH TRANSLATIONS
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 import pandas as pd
 import plotly.express as px
 from utils.pdf_generator import PDFReportGenerator
@@ -16,6 +17,9 @@ st.set_page_config(
     page_icon="📊",
     layout="wide"
 )
+
+from utils.ui_notices import demo_not_saved_notice
+demo_not_saved_notice("Invoices and payments you enter")
 
 # Fix import path
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -33,10 +37,10 @@ def require_login():
         try:
             from utils.i18n import t
             st.error(f"❌ {t('please_login')}")
-        except:
+        except Exception:
             st.error("❌ Please login first")
         
-        if st.button("🔓 Login", use_container_width=True):
+        if st.button("🔓 Login", width="stretch"):
             st.switch_page("pages/0_Authentication.py")
         st.stop()
 
@@ -50,7 +54,7 @@ try:
     
     def t(key):
         return translator.t(key)
-except:
+except Exception:
     def t(key):
         fallback = {
             'page_title': 'Invoice & Billing System',
@@ -181,15 +185,15 @@ with col1:
         <div style="display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 2rem;">👤</div>
             <div>
-                <div style="font-weight: 700; color: #14b8a6; font-size: 1.1rem;">{user_name}</div>
-                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {user_email}</div>
+                <div style="font-weight: 700; color: #14b8a6; font-size: 1.1rem;">{_esc(user_name)}</div>
+                <div style="color: #cbd5e1; font-size: 0.9rem;">📧 {_esc(user_email)}</div>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
 with col2:
-    if st.button(f"🚪 {t('logout')}", use_container_width=True):
+    if st.button(f"🚪 {t('logout')}", width="stretch"):
         st.session_state.authenticated = False
         st.session_state.user_id = None
         st.session_state.user_name = None
@@ -483,13 +487,13 @@ with tab2:
     col1, col2, col3 = st.columns(3)
     
     with col1:
-        if st.button("💾 Save as Draft", use_container_width=True):
+        if st.button("💾 Save as Draft", width="stretch"):
             st.success("Invoice saved as draft")
     with col2:
-        if st.button("📄 Generate PDF", use_container_width=True):
+        if st.button("📄 Generate PDF", width="stretch"):
             st.success("PDF generated")
     with col3:
-        if st.button("📤 Create & Send", type="primary", use_container_width=True):
+        if st.button("📤 Create & Send", type="primary", width="stretch"):
             st.success("✅ Invoice created and sent!")
             st.balloons()
 
@@ -500,13 +504,13 @@ with tab3:
     # Quick actions
     col1, col2, col3 = st.columns(3)
     with col1:
-        if st.button("➕ Record Payment", type="primary", use_container_width=True):
+        if st.button("➕ Record Payment", type="primary", width="stretch"):
             st.session_state.show_payment_form = True
     with col2:
-        if st.button("📊 Payment Report", use_container_width=True):
+        if st.button("📊 Payment Report", width="stretch"):
             st.info("Generating report...")
     with col3:
-        if st.button("📧 Send Reminders", use_container_width=True):
+        if st.button("📧 Send Reminders", width="stretch"):
             st.success("Reminders sent!")
     
     # Payment recording form
@@ -562,7 +566,7 @@ with tab3:
         'Status': ['✅ Cleared', '✅ Cleared', '⏳ Pending', '✅ Cleared', '✅ Cleared']
     })
     
-    st.dataframe(payments, use_container_width=True, hide_index=True)
+    st.dataframe(payments, width="stretch", hide_index=True)
     
     # Outstanding payments
     st.markdown("##### ⏰ Outstanding Payments")
@@ -577,7 +581,7 @@ with tab3:
         'Action': ['Reminder', 'Follow-up', 'Monitor']
     })
     
-    st.dataframe(outstanding, use_container_width=True, hide_index=True)
+    st.dataframe(outstanding, width="stretch", hide_index=True)
 
 # ========== TAB 4: REPORTS ==========
 with tab4:
@@ -637,7 +641,7 @@ with tab4:
             font=dict(color='#f0fdf4')
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with col2:
         st.markdown("##### 💰 Revenue by Customer")
@@ -657,7 +661,7 @@ with tab4:
             paper_bgcolor='rgba(0,0,0,0)',
             font=dict(color='#f0fdf4')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     # Aging report
     st.markdown("##### ⏰ Accounts Receivable Aging")
@@ -669,7 +673,7 @@ with tab4:
         'Percentage': ['78.8%', '17.0%', '4.2%', '0%']
     })
     
-    st.dataframe(aging, use_container_width=True, hide_index=True)
+    st.dataframe(aging, width="stretch", hide_index=True)
 
 # ========== TAB 5: SETTINGS ==========
 with tab5:
@@ -767,5 +771,5 @@ with st.sidebar:
     st.markdown("---")
     
     # Back to home
-    if st.button(f"🏠 {t('Back Home')}", use_container_width=True):
+    if st.button(f"🏠 {t('Back Home')}", width="stretch"):
         st.switch_page("Home.py")

@@ -6,6 +6,10 @@ from datetime import datetime
 
 st.set_page_config(page_title="Interactive Farm Map", page_icon="🗺️", layout="wide", initial_sidebar_state="expanded")
 
+# --- audit C5: authentication required for this page ---
+from utils.auth_guard import require_login
+require_login()
+
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
@@ -180,7 +184,7 @@ with tab1:
             margin=dict(l=0, r=0, t=30, b=0)
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         st.markdown("### 🎨 Status Legend")
         col1, col2, col3, col4 = st.columns(4)
@@ -218,10 +222,10 @@ with tab1:
         
         st.markdown("---")
         
-        if st.button("➕ Add New Field", use_container_width=True):
+        if st.button("➕ Add New Field", width="stretch"):
             st.info("Navigate to Field Management tab")
         
-        if st.button("📍 Add Sensor", use_container_width=True):
+        if st.button("📍 Add Sensor", width="stretch"):
             st.info("Navigate to Sensors tab")
 
 with tab2:
@@ -280,7 +284,7 @@ with tab2:
         st.divider()
         st.markdown("### 📈 Soil Health Trend")
         
-        dates = pd.date_range(start='2024-01-01', periods=10, freq='M')
+        dates = pd.date_range(start='2024-01-01', periods=10, freq='ME')
         soil_health = [70, 72, 75, 78, 80, 82, 85, 83, 85, 85]
         
         fig = go.Figure()
@@ -300,7 +304,7 @@ with tab2:
             paper_bgcolor='rgba(0,0,0,0)',
             plot_bgcolor='rgba(0,0,0,0.1)'
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         st.divider()
         st.markdown("### 🌾 Yield Estimation")
@@ -341,7 +345,7 @@ with tab3:
                 planted_date = st.date_input("Planted Date")
                 harvest_date = st.date_input("Expected Harvest Date")
             
-            submitted = st.form_submit_button("➕ Add Field", use_container_width=True, type="primary")
+            submitted = st.form_submit_button("➕ Add Field", width="stretch", type="primary")
             
             if submitted:
                 if field_name and crop:
@@ -385,7 +389,7 @@ with tab3:
                     new_irrigation = st.selectbox("Irrigation", ["Drip", "Sprinkler", "Flood", "Rain-fed"],
                                                 index=["Drip", "Sprinkler", "Flood", "Rain-fed"].index(edit_field['irrigation']))
                 
-                update = st.form_submit_button("💾 Update Field", use_container_width=True, type="primary")
+                update = st.form_submit_button("💾 Update Field", width="stretch", type="primary")
                 
                 if update:
                     edit_field['crop'] = new_crop
@@ -441,7 +445,7 @@ with tab4:
             with col_y:
                 sensor_y = st.number_input("Y Position", value=50, step=5)
             
-            add_sensor = st.form_submit_button("📍 Add Sensor", use_container_width=True, type="primary")
+            add_sensor = st.form_submit_button("📍 Add Sensor", width="stretch", type="primary")
             
             if add_sensor and sensor_name:
                 field = next((f for f in st.session_state.farm_fields if f['name'] == sensor_field), None)
