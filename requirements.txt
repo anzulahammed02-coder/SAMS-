@@ -1,0 +1,13 @@
+# Smart Agriculture Management System (SAMS) - runtime dependencies
+# Ranges: lower bound = oldest version this audit actually tested (marked *), upper bound = next major.
+# For a fully reproducible install use:  pip install -r requirements-lock.txt
+streamlit>=1.50,<2        # * 1.50.0 and 1.68.0 tested (width="stretch" needs >= 1.50)
+pandas>=2.2,<4            # * 2.2.3 and 3.0.6 tested (freq aliases 'ME'/'h'/'s' need >= 2.2)
+numpy>=2.1,<3             # * 2.1.3 and 2.5.4 tested
+plotly>=5.24,<8           # * 5.24.1 and 7.2.0 tested
+scikit-learn>=1.5,<2      # 1.9.1 / 1.10.0 tested
+scipy>=1.11,<2            # 1.18.1 tested
+joblib>=1.3,<2            # 1.6.0 tested
+reportlab>=4.0,<6         # 5.0.1 tested
+Pillow>=10.0,<14          # 13.0 tested
+requests>=2.31,<3         # 2.34.2 tested

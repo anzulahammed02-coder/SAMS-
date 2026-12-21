@@ -5,6 +5,7 @@ FILE: Home.py - COMPLETE VERSION WITH READABLE TEXT
 """
 
 import streamlit as st
+from utils.security import esc as _esc  # audit M7: escape user text placed into HTML
 from utils.i18n import get_translator, t
 
 # ============================================================================
@@ -156,7 +157,7 @@ with st.sidebar:
     current_lang = translator.current_language
     try:
         current_index = lang_codes.index(current_lang)
-    except:
+    except Exception:
         current_index = 0
     
     selected_lang = st.selectbox(
@@ -188,15 +189,15 @@ with st.sidebar:
             border-left: 4px solid #22c55e;
             margin-bottom: 15px;
         '>
-            <div style='color: #f0fdf4; font-weight: 600; margin-bottom: 5px;'>👤 {user_name}</div>
-            <div style='color: #86efac; font-size: 0.85rem;'>📧 {user_email}</div>
+            <div style='color: #f0fdf4; font-weight: 600; margin-bottom: 5px;'>👤 {_esc(user_name)}</div>
+            <div style='color: #86efac; font-size: 0.85rem;'>📧 {_esc(user_email)}</div>
         </div>
         """, unsafe_allow_html=True)
         
-        if st.button("📊 My Dashboard", use_container_width=True):
+        if st.button("📊 My Dashboard", width="stretch"):
             st.switch_page("pages/User_Dashboard.py")
         
-        if st.button("🚪 Logout", use_container_width=True):
+        if st.button("🚪 Logout", width="stretch"):
             st.session_state.authenticated = False
             st.session_state.user_id = None
             st.session_state.user_name = None
@@ -283,14 +284,14 @@ if not is_authenticated:
     col1, col2, col3 = st.columns([1, 1.5, 1])
     
     with col1:
-        if st.button(f"🔓 {t('Login')}", use_container_width=True, key="btn_login_hero"):
+        if st.button(f"🔓 {t('Login')}", width="stretch", key="btn_login_hero"):
             st.switch_page("pages/0_Authentication.py")
     
     with col2:
         st.markdown("")
     
     with col3:
-        if st.button(f"📝 {t('Register')}", use_container_width=True, key="btn_register_hero"):
+        if st.button(f"📝 {t('Register')}", width="stretch", key="btn_register_hero"):
             st.switch_page("pages/0_Authentication.py")
     
     st.markdown("<br>", unsafe_allow_html=True)
@@ -343,7 +344,7 @@ if not is_authenticated:
             </div>
             """, unsafe_allow_html=True)
             
-            if st.button(f"{t('Open')} {title}", key=f"feature_{idx}", use_container_width=True):
+            if st.button(f"{t('Open')} {title}", key=f"feature_{idx}", width="stretch"):
                 st.switch_page(page)
     
     st.markdown("<br><br>", unsafe_allow_html=True)
@@ -397,7 +398,7 @@ if not is_authenticated:
         ("📊", t("Sensor Monitoring"), "pages/1_Sensor_Data_Monitoring.py"),
         ("🔮", t("AI Prediction System"), "pages/2_AI_Prediction_System.py"),
         ("🌱", t("Crop Recommendation"), "pages/3_Crop_Recommendation.py"),
-        ("🏡", t("3D Farm Visualization"), "pages/3d_farm_visualization.py"),
+        ("🏡", t("3D Farm Visualization"), "pages/Farm_3D_Visualization.py"),
         ("⚙️", t("Automation Control"), "pages/4_Automation_Control.py"),
         ("📈", t("Insights & Analytics"), "pages/5_Insights_Analytics.py"),
         ("🤖", t("AI Chat Assistant"), "pages/6_AI_Chat_Assistant.py"),
@@ -457,7 +458,7 @@ if not is_authenticated:
             </div>
             """, unsafe_allow_html=True)
             
-            if st.button(t("Open"), key=f"module_{idx}", use_container_width=True):
+            if st.button(t("Open"), key=f"module_{idx}", width="stretch"):
                 st.switch_page(page)
     
     st.markdown("<br><br>", unsafe_allow_html=True)
@@ -525,7 +526,7 @@ if not is_authenticated:
     
     col1, col2, col3 = st.columns([1, 1.5, 1])
     with col2:
-        if st.button(f"🚀 {t('Get Started')}", use_container_width=True, key="cta_get_started"):
+        if st.button(f"🚀 {t('Get Started')}", width="stretch", key="cta_get_started"):
             st.switch_page("pages/0_Authentication.py")
 
 # ============================================================================
@@ -545,7 +546,7 @@ else:
         margin-bottom: 40px;
     '>
         <h1 style='margin-bottom: 10px; color: #f0fdf4 !important;'>
-        👋 {t('Welcome back')}, {user_name}!
+        👋 {t('Welcome back')}, {_esc(user_name)}!
         </h1>
         <div style='color: #86efac; font-size: 1.1rem;'>
         🌾 {t('Ready to optimize your farming operations')}
@@ -579,13 +580,13 @@ else:
     
     qc1, qc2, qc3 = st.columns(3)
     with qc1:
-        if st.button(f"💬 {t('Chat Assistant')}", use_container_width=True):
+        if st.button(f"💬 {t('Chat Assistant')}", width="stretch"):
             st.switch_page("pages/6_AI_Chat_Assistant.py")
     with qc2:
-        if st.button(f"🌤️ {t('Weather')}", use_container_width=True):
+        if st.button(f"🌤️ {t('Weather')}", width="stretch"):
             st.switch_page("pages/8_Weather_Dashboard.py")
     with qc3:
-        if st.button(f"📊 {t('Analytics')}", use_container_width=True):
+        if st.button(f"📊 {t('Analytics')}", width="stretch"):
             st.switch_page("pages/5_Insights_Analytics.py")
 
 # ============================================================================
